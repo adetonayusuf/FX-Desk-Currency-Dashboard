@@ -1,0 +1,979 @@
+table _Measures
+	lineageTag: 1603d38c-c390-4b15-8a07-9ae832fa62b1
+
+	measure 'NFEM Rate Date' = MAX ( NFEM[rate_date] )
+		formatString: d mmm yyyy
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: 8ffc8ae4-9161-4a76-9351-353b97596341
+
+	measure 'NFEM Rate' = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) )
+		formatString: #,##0.00
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: 9098ac38-656a-4c08-b054-6d070278bcb7
+
+	measure 'NFEM Closing Rate' = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[closing_rate] ) )
+		formatString: #,##0.00
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: 5d7e5c5b-b23c-40d9-a738-76ed3c4cd3aa
+
+	measure 'NFEM Previous Rate' =
+			VAR _d = [NFEM Rate Date]
+			RETURN
+			    CALCULATE (
+			        LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+			        REMOVEFILTERS ( 'Date' ),
+			        NFEM[rate_date] < _d
+			    )
+		formatString: #,##0.00
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: 56ab10c4-f83d-4478-b9ac-28eb8c588fa9
+
+	measure 'NFEM Change (NGN)' = IF ( NOT ISBLANK ( [NFEM Previous Rate] ), [NFEM Rate] - [NFEM Previous Rate] )
+		formatString: +#,##0.00;-#,##0.00;0.00
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: 5c46a659-2bd1-412a-bcbb-b62f1fe340df
+
+	measure 'NFEM Change %' = DIVIDE ( [NFEM Change (NGN)], [NFEM Previous Rate] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: b9395171-6350-484c-91f6-f90dd63e7911
+
+	measure 'Naira Change %' = IF ( NOT ISBLANK ( [NFEM Previous Rate] ), DIVIDE ( [NFEM Previous Rate], [NFEM Rate] ) - 1 )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: 193afbc4-f8b4-483d-864a-29dafc68d2b9
+
+	measure 'Naira Direction' =
+			VAR _c = [Naira Change %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _c ), BLANK (),
+			        _c > 0, UNICHAR ( 9650 ) & " Stronger",
+			        _c < 0, UNICHAR ( 9660 ) & " Weaker",
+			        "No change"
+			    )
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: a5a897fb-678b-4c74-af40-c24e127e6692
+
+	measure 'Naira Change Colour' =
+			VAR _c = [Naira Change %]
+			RETURN IF ( _c > 0, "#0aac23", IF ( _c < 0, "#dc3c3d", "#666666" ) )
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: a15ba9a0-6221-4e04-ae49-e717ab79e8c0
+
+	measure 'NFEM Rate Prior Week End' =
+			VAR _d = [NFEM Rate Date]
+			VAR _start = _d - WEEKDAY ( _d, 2 ) + 1
+			RETURN
+			    CALCULATE (
+			        LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+			        REMOVEFILTERS ( 'Date' ),
+			        NFEM[rate_date] < _start
+			    )
+		formatString: #,##0.00
+		displayFolder: 2 Period changes
+		lineageTag: 1ad342a6-0b09-4188-86da-7dc7f1f14fc7
+
+	measure 'NFEM Rate Prior Month End' =
+			VAR _d = [NFEM Rate Date]
+			VAR _start = DATE ( YEAR ( _d ), MONTH ( _d ), 1 )
+			RETURN
+			    CALCULATE (
+			        LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+			        REMOVEFILTERS ( 'Date' ),
+			        NFEM[rate_date] < _start
+			    )
+		formatString: #,##0.00
+		displayFolder: 2 Period changes
+		lineageTag: e522646b-06d1-4e9c-835a-f10ed5aa1d18
+
+	measure 'NFEM Rate Prior Year End' =
+			VAR _d = [NFEM Rate Date]
+			VAR _start = DATE ( YEAR ( _d ), 1, 1 )
+			RETURN
+			    CALCULATE (
+			        LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+			        REMOVEFILTERS ( 'Date' ),
+			        NFEM[rate_date] < _start
+			    )
+		formatString: #,##0.00
+		displayFolder: 2 Period changes
+		lineageTag: 5566f81b-3060-4684-a246-9d358732604b
+
+	measure 'NFEM WTD %' = DIVIDE ( [NFEM Rate] - [NFEM Rate Prior Week End], [NFEM Rate Prior Week End] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 2 Period changes
+		lineageTag: 1c7bfc47-c39b-45bc-8182-2d3e2d5421e0
+
+	measure 'NFEM MTD %' = DIVIDE ( [NFEM Rate] - [NFEM Rate Prior Month End], [NFEM Rate Prior Month End] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 2 Period changes
+		lineageTag: 3d7dcff3-3417-45e0-8cc7-c45e838c8fcc
+
+	measure 'NFEM YTD %' = DIVIDE ( [NFEM Rate] - [NFEM Rate Prior Year End], [NFEM Rate Prior Year End] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 2 Period changes
+		lineageTag: 32b55c9f-1d01-4bc2-b206-5dfe64d0b20b
+
+	measure 'Naira WTD %' = IF ( NOT ISBLANK ( [NFEM Rate Prior Week End] ), DIVIDE ( [NFEM Rate Prior Week End], [NFEM Rate] ) - 1 )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 2 Period changes
+		lineageTag: 70a8f74e-95a2-47ae-967d-f334223a77b3
+
+	measure 'Naira MTD %' = IF ( NOT ISBLANK ( [NFEM Rate Prior Month End] ), DIVIDE ( [NFEM Rate Prior Month End], [NFEM Rate] ) - 1 )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 2 Period changes
+		lineageTag: 6249412b-b94e-4e91-a2be-6e5e8c1378c0
+
+	measure 'Naira YTD %' = IF ( NOT ISBLANK ( [NFEM Rate Prior Year End] ), DIVIDE ( [NFEM Rate Prior Year End], [NFEM Rate] ) - 1 )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 2 Period changes
+		lineageTag: e790f3c2-036b-4c1e-80b4-1d83cf9fc02f
+
+	measure 'Naira YTD Colour' =
+			VAR _c = [Naira YTD %]
+			RETURN IF ( _c > 0, "#0aac23", IF ( _c < 0, "#dc3c3d", "#666666" ) )
+		displayFolder: 2 Period changes
+		lineageTag: 7a60b7d5-56c1-4f9c-9d1f-ce9974f85da6
+
+	measure 'Period High' = MAX ( NFEM[highest_rate] )
+		formatString: #,##0.00
+		displayFolder: 3 Range and volatility
+		lineageTag: f30f2003-73f6-4b7f-98f9-f16c7ce19de7
+
+	measure 'Period Low' = MIN ( NFEM[lowest_rate] )
+		formatString: #,##0.00
+		displayFolder: 3 Range and volatility
+		lineageTag: d1818cce-d8db-4239-b4e4-b1e16a4510fa
+
+	measure 'Period Average NFEM' = AVERAGE ( NFEM[nfem_rate] )
+		formatString: #,##0.00
+		displayFolder: 3 Range and volatility
+		lineageTag: 84fc08e8-bb98-4454-ac7c-66080cf3add0
+
+	measure 'Trading Days' = COUNTROWS ( NFEM )
+		formatString: #,##0
+		displayFolder: 3 Range and volatility
+		lineageTag: 6587937e-d407-4b34-9c44-f488742a0eed
+
+	measure 'Days Moved Over 1%' = COALESCE ( COUNTROWS ( FILTER ( NFEM, ABS ( NFEM[dod_change_pct] ) > 0.01 ) ), 0 )
+		formatString: #,##0
+		displayFolder: 3 Range and volatility
+		lineageTag: 108d48dc-ad5a-48de-9414-6f6c2a148e42
+
+	measure 'NFEM 7D Avg' = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[ma_7td] ) )
+		formatString: #,##0.00
+		displayFolder: 3 Range and volatility
+		lineageTag: 19f451b6-9623-4dd7-9319-265f3c13c50e
+
+	measure 'NFEM 30D Avg' = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[ma_30td] ) )
+		formatString: #,##0.00
+		displayFolder: 3 Range and volatility
+		lineageTag: 33322399-9c6f-49b0-993c-ecc5a6bd6a29
+
+	measure 'NFEM 90D Avg' = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[ma_90td] ) )
+		formatString: #,##0.00
+		displayFolder: 3 Range and volatility
+		lineageTag: 71aea1b3-5e60-459d-93a6-cad1b27ec722
+
+	measure 'NFEM vs 30D Avg %' = DIVIDE ( [NFEM Rate] - [NFEM 30D Avg], [NFEM 30D Avg] )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 3 Range and volatility
+		lineageTag: 90bb7fcb-47c5-45b8-97a0-96b5bad4eabc
+
+	measure 'Volatility 30D Annualised' =
+			VAR _d = [NFEM Rate Date]
+			VAR _window =
+			    TOPN (
+			        30,
+			        FILTER (
+			            ALL ( NFEM[rate_date], NFEM[log_return] ),
+			            NFEM[rate_date] <= _d && NOT ISBLANK ( NFEM[log_return] )
+			        ),
+			        NFEM[rate_date], DESC
+			    )
+			RETURN
+			    IF ( COUNTROWS ( _window ) >= 10, STDEVX.S ( _window, NFEM[log_return] ) * SQRT ( 252 ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 3 Range and volatility
+		lineageTag: 529995c2-0e52-4ade-bb1a-6085cbd2232d
+
+	measure 'Intraday Range (NGN)' = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[intraday_range_ngn] ) )
+		formatString: #,##0.00
+		displayFolder: 3 Range and volatility
+		lineageTag: 0c8fa363-36c7-409d-bc3c-fc6c227611bf
+
+	measure 'Turnover Latest (USD)' = CALCULATE ( LASTNONBLANKVALUE ( NFEM[rate_date], SUM ( NFEM[nfem_total_turnover_usd] ) ), NFEM[nfem_total_turnover_usd] > 0 )
+		formatString: \$#,##0
+		displayFolder: 4 Turnover
+		lineageTag: d247e9af-4b87-4be6-a819-de222fbb4012
+
+	measure 'Turnover Total (USD)' = SUM ( NFEM[nfem_total_turnover_usd] )
+		formatString: \$#,##0
+		displayFolder: 4 Turnover
+		lineageTag: 3618935f-dd16-4920-9630-d221f57d9ddd
+
+	measure 'Avg Daily Turnover (USD)' = AVERAGE ( NFEM[nfem_total_turnover_usd] )
+		formatString: \$#,##0
+		displayFolder: 4 Turnover
+		lineageTag: 32049218-14de-4b45-9126-304e0bed03b5
+
+	measure 'Turnover vs 30D Avg %' =
+			VAR _td = [Turnover Date]
+			VAR _avg = CALCULATE ( MAX ( NFEM[avg_turnover_30td_usd] ), NFEM[rate_date] = _td )
+			RETURN DIVIDE ( [Turnover Latest (USD)] - _avg, _avg )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4 Turnover
+		lineageTag: 8ab5acff-00b3-40f9-8301-9815cf4baabb
+
+	measure 'Deals Latest' = CALCULATE ( LASTNONBLANKVALUE ( NFEM[rate_date], SUM ( NFEM[no_of_deals] ) ), NFEM[no_of_deals] > 0 )
+		formatString: #,##0
+		displayFolder: 4 Turnover
+		lineageTag: 4bc04900-c5ec-44d7-9169-96b68841ea6a
+
+	measure 'NFEM Rate As At' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[nfem_rate_cf] ) )
+		formatString: #,##0.00
+		displayFolder: 5 As at date
+		lineageTag: 3dc053e5-58df-464b-9820-6695bb7e5a67
+
+	measure 'NFEM Rate Date Used' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[nfem_rate_date_used] ) )
+		formatString: ddd d mmm yyyy
+		displayFolder: 5 As at date
+		lineageTag: 3fa51a02-0b14-4974-84bb-64da0063eb91
+
+	measure 'Parallel Sell (Median)' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_sell_median] ) )
+		formatString: #,##0.00
+		displayFolder: 6 Parallel and Verto
+		lineageTag: 1ca52b55-9e79-4572-9e97-53dc987c0d64
+
+	measure 'Parallel Buy (Median)' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_buy_median] ) )
+		formatString: #,##0.00
+		displayFolder: 6 Parallel and Verto
+		lineageTag: 55868716-a33b-4e8e-aed1-4d1d23391108
+
+	measure 'Parallel Premium (NGN)' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_premium_ngn] ) )
+		formatString: #,##0.00
+		displayFolder: 6 Parallel and Verto
+		lineageTag: e2e77fca-85a9-4c19-93b8-1ab17c0b9d16
+
+	measure 'Parallel Premium %' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_premium_pct] ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 6 Parallel and Verto
+		lineageTag: 0ee1a391-516b-4e47-89c8-b3c33f920345
+
+	measure 'Parallel Sources' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[n_sell_sources] ) )
+		formatString: #,##0
+		displayFolder: 6 Parallel and Verto
+		lineageTag: 80310590-1797-4950-8fab-0812a2568cb7
+
+	measure 'Parallel Confidence' =
+			VAR _d =
+			    CALCULATE ( MAX ( 'FX Daily'[rate_date] ), NOT ISBLANK ( 'FX Daily'[parallel_sell_median] ) )
+			RETURN
+			    CALCULATE ( SELECTEDVALUE ( 'FX Daily'[parallel_confidence] ), 'FX Daily'[rate_date] = _d )
+		displayFolder: 6 Parallel and Verto
+		lineageTag: f93ff4b6-8946-463f-8df1-2681586e3084
+
+	measure 'Verto Sell' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[verto_sell] ) )
+		formatString: #,##0.00
+		displayFolder: 6 Parallel and Verto
+		lineageTag: 7a7bd321-44f3-4414-9dc9-ae3bcbbfef96
+
+	measure 'Verto Premium %' = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[verto_premium_pct] ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 6 Parallel and Verto
+		lineageTag: 893e3559-70dd-471b-bed4-98f785696cb3
+
+	measure 'CBN Central Rate' = LASTNONBLANKVALUE ( 'CBN Rates'[rate_date], AVERAGE ( 'CBN Rates'[central_rate] ) )
+		formatString: #,##0.0000
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 8814e839-6a4d-4092-ae6c-d835bdd9bb36
+
+	measure 'CBN Buying Rate' = LASTNONBLANKVALUE ( 'CBN Rates'[rate_date], AVERAGE ( 'CBN Rates'[buying_rate] ) )
+		formatString: #,##0.0000
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 79db4895-abdb-49bd-af19-60b58618d883
+
+	measure 'CBN Selling Rate' = LASTNONBLANKVALUE ( 'CBN Rates'[rate_date], AVERAGE ( 'CBN Rates'[selling_rate] ) )
+		formatString: #,##0.0000
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 9af915bc-03e2-4b33-a415-443b344113b4
+
+	measure 'CBN Start Rate' =
+			VAR _minDate = CALCULATE ( MIN ( 'Date'[date_key] ), ALLSELECTED ( 'Date' ) )
+			VAR _first =
+			    CALCULATE (
+			        MIN ( 'CBN Rates'[rate_date] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        'CBN Rates'[rate_date] >= _minDate
+			    )
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( 'CBN Rates'[central_rate] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        'CBN Rates'[rate_date] = _first
+			    )
+		formatString: #,##0.0000
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: d3a43f52-0305-4817-a040-b3fd8a2ddc27
+
+	measure 'CBN Change % (Period)' = DIVIDE ( [CBN Central Rate] - [CBN Start Rate], [CBN Start Rate] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: a4291951-8979-4750-8bc1-aec0a9c41541
+
+	measure 'Naira vs Currency % (Period)' = IF ( NOT ISBLANK ( [CBN Start Rate] ), DIVIDE ( [CBN Start Rate], [CBN Central Rate] ) - 1 )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 5aaa9acc-bb70-40c9-905c-bb1627cc7c5e
+
+	measure 'CBN Rebased Index' = IF ( NOT ISBLANK ( [CBN Start Rate] ), DIVIDE ( [CBN Central Rate], [CBN Start Rate] ) * 100 )
+		formatString: 0.0
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 68508604-bfde-48b6-a047-8bc63fb7bee3
+
+	measure 'USD Requested' = SUM ( Bids[amount_requested] )
+		formatString: \$#,##0
+		displayFolder: 8 Bank bids
+		lineageTag: 24ee3530-b830-45fc-8f6c-667f00452fbc
+
+	measure 'USD Allocated' = SUM ( Bids[amount_allocated] )
+		formatString: \$#,##0
+		displayFolder: 8 Bank bids
+		lineageTag: 56d3bf12-a671-408e-be09-c1de9d77597c
+
+	measure 'Fill Rate' = DIVIDE ( [USD Allocated], [USD Requested] )
+		formatString: 0.0%
+		displayFolder: 8 Bank bids
+		lineageTag: 93f225df-a189-49df-979f-20cc40bafbbb
+
+	measure 'Avg Executed Rate' = DIVIDE ( SUM ( Bids[naira_cost] ), SUM ( Bids[amount_allocated] ) )
+		formatString: #,##0.00
+		displayFolder: 8 Bank bids
+		lineageTag: 8dda22df-bbed-4285-bb51-ddf11bba33f4
+
+	measure 'Margin Cost (NGN)' = SUM ( Bids[margin_cost_ngn] )
+		formatString: #,##0
+		displayFolder: 8 Bank bids
+		lineageTag: b5837d8b-bc4f-4984-9b16-78466db67b77
+
+	measure 'Avg Margin vs NFEM (NGN)' = DIVIDE ( [Margin Cost (NGN)], CALCULATE ( SUM ( Bids[amount_allocated] ), NOT ISBLANK ( Bids[margin_cost_ngn] ) ) )
+		formatString: +#,##0.00;-#,##0.00;0.00
+		displayFolder: 8 Bank bids
+		lineageTag: 7fae4eb8-6288-4a04-ae54-4dcdfe835cf5
+
+	measure 'Avg Days to Settle' = AVERAGE ( Bids[days_to_settle] )
+		formatString: 0.0
+		displayFolder: 8 Bank bids
+		lineageTag: c0a3d587-746d-472c-aec5-c9ad31e6966e
+
+	measure 'Open Exposure (USD)' = CALCULATE ( SUM ( Bids[amount_unallocated] ), Bids[status] IN { "pending", "partial" } )
+		formatString: \$#,##0
+		displayFolder: 8 Bank bids
+		lineageTag: c9456334-abb3-4460-9ced-8d9dd29d7d60
+
+	measure 'Open Exposure (NGN)' = SUM ( Bids[open_exposure_ngn_at_latest_nfem] )
+		formatString: #,##0
+		displayFolder: 8 Bank bids
+		lineageTag: d9a27602-388b-47a8-984a-5ebadc659ae0
+
+	measure 'Pending Bids' = COALESCE ( CALCULATE ( COUNTROWS ( Bids ), Bids[status] = "pending" ), 0 )
+		formatString: #,##0
+		displayFolder: 8 Bank bids
+		lineageTag: 19ed1357-6ed9-4b44-a665-24578fd182f2
+
+	measure 'Overdue Bids' = COALESCE ( CALCULATE ( COUNTROWS ( Bids ), Bids[pending_alert] = TRUE () ), 0 )
+		formatString: #,##0
+		displayFolder: 8 Bank bids
+		lineageTag: 060fd012-9c51-41fa-b2a6-14bc926fffaa
+
+	measure 'Exposure Impact per NGN 10 Move' = [Open Exposure (USD)] * 10
+		formatString: #,##0
+		displayFolder: 8 Bank bids
+		lineageTag: 446fe683-46a8-44db-a1d3-c87bfa67dd7b
+
+	measure 'Latest CBN Rate Date' = CALCULATE ( MAX ( NFEM[rate_date] ), REMOVEFILTERS ( NFEM ), REMOVEFILTERS ( 'Date' ) )
+		formatString: ddd d mmm yyyy
+		displayFolder: 9 Data health
+		lineageTag: d7904696-d9d0-4e18-b9fc-f0c62f1ba8c9
+
+	measure 'Business Days Behind' =
+			VAR _latest = [Latest CBN Rate Date]
+			RETURN
+			    COALESCE (
+			        CALCULATE (
+			            COUNTROWS ( 'Date' ),
+			            REMOVEFILTERS ( 'Date' ),
+			            'Date'[date_key] > _latest,
+			            'Date'[date_key] < TODAY (),
+			            'Date'[is_business_day] = TRUE ()
+			        ),
+			        0
+			    )
+		formatString: #,##0
+		displayFolder: 9 Data health
+		lineageTag: 77c6d9da-b2fd-4057-a114-44f0075e4129
+
+	measure 'Last Pipeline Run' = MAX ( 'Pipeline Status'[last_run_finished_wat] )
+		formatString: d mmm yyyy h:mm AM/PM
+		displayFolder: 9 Data health
+		lineageTag: 8cc1f5e7-bff5-4b2d-bd27-b8a3363bf061
+
+	measure 'Last Run Status' = SELECTEDVALUE ( 'Pipeline Status'[last_run_status] )
+		displayFolder: 9 Data health
+		lineageTag: 0ee8a5ef-f4fe-4c20-86f4-0089ea4e9c16
+
+	measure 'Data Status' =
+			"CBN rate as at " & FORMAT ( [Latest CBN Rate Date], "ddd d mmm yyyy" )
+			    & "   |   Pipeline last ran " & FORMAT ( [Last Pipeline Run], "d mmm yyyy h:mm AM/PM" )
+			    & " (" & [Last Run Status] & ")"
+		displayFolder: 9 Data health
+		lineageTag: bd4c6c08-da4e-4fbc-aea8-28bc710f959a
+
+	measure 'Data Status Colour' = IF ( [Business Days Behind] >= 1 || [Last Run Status] = "failed", "#dc3c3d", "#0aac23" )
+		displayFolder: 9 Data health
+		lineageTag: ff5364f7-fc89-4125-8712-6539dfef2441
+
+	measure 'DQ Issues (30 Days)' = COALESCE ( COUNTROWS ( 'DQ Issues' ), 0 )
+		formatString: #,##0
+		displayFolder: 9 Data health
+		lineageTag: 3c6989b4-761f-45de-a7a0-e29e16c3f6fd
+
+	measure 'NFEM Rate (Display)' = FORMAT ( [NFEM Rate], "#,##0.00" )
+		displayFolder: 1 Official rate (NFEM)
+		lineageTag: df4236df-1197-4302-9036-c38e3898602a
+
+	measure 'Turnover Latest (Display)' = IF ( NOT ISBLANK ( [Turnover Latest (USD)] ), "$" & FORMAT ( [Turnover Latest (USD)] / 1000000, "#,##0.0" ) & "m" )
+		displayFolder: 4 Turnover
+		lineageTag: 0f9cac1d-f88a-4259-b849-8740c414cf6f
+
+	measure 'Turnover Date' = CALCULATE ( MAX ( NFEM[rate_date] ), NFEM[nfem_total_turnover_usd] > 0 )
+		formatString: ddd d mmm yyyy
+		displayFolder: 4 Turnover
+		lineageTag: 5f2a31c3-b0d0-473d-9e79-0d6798972f7e
+
+	measure 'Period High (Display)' = FORMAT ( [Period High], "#,##0.00" )
+		displayFolder: 3 Range and volatility
+		lineageTag: f69e850e-9462-4dec-8854-103d1f67ec52
+
+	measure 'Period Low (Display)' = FORMAT ( [Period Low], "#,##0.00" )
+		displayFolder: 3 Range and volatility
+		lineageTag: 93075ec3-7d01-4e95-a963-9f26b7459e61
+
+	measure 'Period Average (Display)' = FORMAT ( [Period Average NFEM], "#,##0.00" )
+		displayFolder: 3 Range and volatility
+		lineageTag: 7310dcbc-a1df-43d0-a1f7-293d3ccabd97
+
+	measure 'As At Date' = MAX ( 'Date'[date_key] )
+		formatString: ddd d mmm yyyy
+		displayFolder: 0 Summary
+		lineageTag: 254e1493-c205-4b5d-9b14-165fe85f9c4b
+
+	measure 'CBN Rate Date (As At)' =
+			VAR _d = [As At Date]
+			RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+		formatString: d mmm yyyy
+		displayFolder: 0 Summary
+		lineageTag: 75e81d82-df12-4e45-8bc5-0466ade4e04c
+
+	measure 'CBN Buying (As At)' =
+			VAR _d = [As At Date]
+			RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_buying] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+		displayFolder: 0 Summary
+		lineageTag: 273b010a-14e9-4f7b-b71f-67569a79cae3
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Daily'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'CBN Central (As At)' =
+			VAR _d = [As At Date]
+			RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_central] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+		displayFolder: 0 Summary
+		lineageTag: e64ba673-7593-4ea1-a43c-0ab5400d133d
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Daily'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'CBN Selling (As At)' =
+			VAR _d = [As At Date]
+			RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+		displayFolder: 0 Summary
+		lineageTag: fa267f81-e314-4a3e-994f-23a059504e57
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Daily'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'Rate Basis' =
+			SWITCH (
+			    SELECTEDVALUE ( 'CCY Daily'[is_derived] ),
+			    TRUE (), "Derived: CBN USD / ECB USD-CAD",
+			    FALSE (), "CBN published"
+			)
+		displayFolder: 0 Summary
+		lineageTag: 4a02e547-8453-4d1e-affc-ec07a4f0b84c
+
+	measure 'Parallel Quote Date (As At)' =
+			VAR _d = [As At Date]
+			VAR _pd =
+			    CALCULATE (
+			        MAX ( 'CCY Daily'[rate_date] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        'CCY Daily'[rate_date] <= _d,
+			        NOT ISBLANK ( 'CCY Daily'[par_sell_min] )
+			    )
+			RETURN IF ( NOT ISBLANK ( _pd ) && _d - _pd <= 7, _pd )
+		formatString: d mmm yyyy
+		displayFolder: 0 Summary
+		lineageTag: 1c80853a-8138-4e81-bda5-23bd4a3ac0fe
+
+	measure 'Lowest Parallel Sell (As At)' =
+			VAR _pd = [Parallel Quote Date (As At)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _pd ),
+			        CALCULATE ( MIN ( 'CCY Daily'[par_sell_min] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _pd )
+			    )
+		displayFolder: 0 Summary
+		lineageTag: 231b439e-3602-4093-a0c7-4543e33d82b0
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Daily'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'Lowest Parallel Source (As At)' =
+			VAR _pd = [Parallel Quote Date (As At)]
+			RETURN
+			    IF (
+			        ISBLANK ( _pd ),
+			        "No quote in last 7 days",
+			        CALCULATE ( SELECTEDVALUE ( 'CCY Daily'[par_sell_min_source], "Several" ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _pd )
+			    )
+		displayFolder: 0 Summary
+		lineageTag: 75bbb04b-42eb-4298-806f-eaa6597ee378
+
+	measure 'Best Parallel Buy (As At)' =
+			VAR _pd = [Parallel Quote Date (As At)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _pd ),
+			        CALCULATE ( MAX ( 'CCY Daily'[par_buy_max] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _pd )
+			    )
+		displayFolder: 0 Summary
+		lineageTag: a5ab1868-572b-47af-846c-80c04dd7262c
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Daily'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'Parallel Premium vs CBN % (As At)' =
+			VAR _p = [Lowest Parallel Sell (As At)]
+			VAR _c = [CBN Selling (As At)]
+			RETURN IF ( NOT ISBLANK ( _p ), DIVIDE ( _p - _c, _c ) )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 0 Summary
+		lineageTag: 83d7808d-c12e-4286-a643-7c14c6616d9d
+
+	measure 'Verto Sell (As At)' =
+			VAR _d = [As At Date]
+			VAR _vd =
+			    CALCULATE (
+			        MAX ( 'CCY Daily'[rate_date] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        'CCY Daily'[rate_date] <= _d,
+			        NOT ISBLANK ( 'CCY Daily'[verto_sell] )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _vd ) && _d - _vd <= 7,
+			        CALCULATE ( MAX ( 'CCY Daily'[verto_sell] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _vd )
+			    )
+		displayFolder: 0 Summary
+		lineageTag: 67d20e75-8775-4064-bacd-76071bbb00e8
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Daily'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'Verto Premium vs CBN % (As At)' =
+			VAR _v = [Verto Sell (As At)]
+			VAR _c = [CBN Selling (As At)]
+			RETURN IF ( NOT ISBLANK ( _v ), DIVIDE ( _v - _c, _c ) )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 0 Summary
+		lineageTag: df5bd8e1-23fe-4aa0-b136-36e4971d21eb
+
+	measure 'Latest Week Start' = MAX ( 'NFEM Weekly'[week_start] )
+		formatString: d mmm yyyy
+		displayFolder: 10 Weekly
+		lineageTag: 946f205d-60f8-4ea2-a456-72799262e06e
+
+	measure 'Latest Week' =
+			VAR _w = [Latest Week Start]
+			VAR _e = _w + 4
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _w ),
+			        IF (
+			            MONTH ( _w ) = MONTH ( _e ),
+			            FORMAT ( _w, "d" ) & "-" & FORMAT ( _e, "d mmm" ),
+			            FORMAT ( _w, "d mmm" ) & "-" & FORMAT ( _e, "d mmm" )
+			        )
+			    )
+		displayFolder: 10 Weekly
+		lineageTag: be178d89-134c-4ea2-a8e7-d35de0c69925
+
+	measure 'Week Close (Display)' =
+			VAR _w = [Latest Week Start]
+			RETURN FORMAT ( CALCULATE ( MAX ( 'NFEM Weekly'[close_rate] ), 'NFEM Weekly'[week_start] = _w ), "#,##0.00" )
+		displayFolder: 10 Weekly
+		lineageTag: 0982f889-7b00-4e72-baa2-37a6afe3b5ed
+
+	measure 'Naira Week Change %' =
+			VAR _w = [Latest Week Start]
+			RETURN CALCULATE ( MAX ( 'NFEM Weekly'[naira_wow_pct] ), 'NFEM Weekly'[week_start] = _w )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 10 Weekly
+		lineageTag: 524e9ae7-e8cf-4717-98e2-a6ac3f3862bc
+
+	measure 'Week Turnover (Display)' =
+			VAR _w = [Latest Week Start]
+			VAR _t = CALCULATE ( MAX ( 'NFEM Weekly'[turnover_usd] ), 'NFEM Weekly'[week_start] = _w )
+			RETURN IF ( NOT ISBLANK ( _t ), "$" & FORMAT ( _t / 1000000, "#,##0.0" ) & "m" )
+		displayFolder: 10 Weekly
+		lineageTag: c38abf65-9f04-4f6e-9072-c8bc944f3d1e
+
+	measure 'Week Range (Display)' =
+			VAR _w = [Latest Week Start]
+			VAR _lo = CALCULATE ( MAX ( 'NFEM Weekly'[low_rate] ), 'NFEM Weekly'[week_start] = _w )
+			VAR _hi = CALCULATE ( MAX ( 'NFEM Weekly'[high_rate] ), 'NFEM Weekly'[week_start] = _w )
+			RETURN IF ( NOT ISBLANK ( _lo ), FORMAT ( _lo, "#,##0.00" ) & " - " & FORMAT ( _hi, "#,##0.00" ) )
+		displayFolder: 10 Weekly
+		lineageTag: 007f7b25-445a-4eb6-9851-1c6507ec0181
+
+	measure 'Week High (Display)' =
+			VAR _w = [Latest Week Start]
+			RETURN FORMAT ( CALCULATE ( MAX ( 'NFEM Weekly'[high_rate] ), 'NFEM Weekly'[week_start] = _w ), "#,##0.00" )
+		displayFolder: 10 Weekly
+		lineageTag: 92cfce2b-75e3-449e-a3d8-7bbb39251689
+
+	measure 'Week Low (Display)' =
+			VAR _w = [Latest Week Start]
+			RETURN FORMAT ( CALCULATE ( MAX ( 'NFEM Weekly'[low_rate] ), 'NFEM Weekly'[week_start] = _w ), "#,##0.00" )
+		displayFolder: 10 Weekly
+		lineageTag: 012274dc-d4e6-41ef-b076-e3d93aff6aa6
+
+	measure 'Parallel Last Run' = MAX ( 'Pipeline Status'[parallel_finished_wat] )
+		formatString: d mmm yyyy h:mm AM/PM
+		displayFolder: 9 Data health
+		lineageTag: bfe4f728-ea3d-422b-b7d9-37f0acfe3bce
+
+	measure 'Parallel Run Status' = COALESCE ( SELECTEDVALUE ( 'Pipeline Status'[parallel_status] ), "not run yet" )
+		displayFolder: 9 Data health
+		lineageTag: 3027a7a8-bc6c-42d1-b2f7-ba49ce979f19
+
+	measure 'Open Payables' = COALESCE ( COUNTROWS ( 'FX Payables' ), 0 )
+		formatString: #,##0
+		displayFolder: 11 Payables and risk
+		lineageTag: 62d0ef7b-b37b-4942-afe2-af4ba5817420
+
+	measure 'Payables Cost (Display)' =
+			VAR _v = SUM ( 'FX Payables'[cost_official_ngn] )
+			RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0;-#,##0.0" ) & "m" )
+		displayFolder: 11 Payables and risk
+		lineageTag: aec0dba3-1156-4ec0-8c60-79ecf2ecd75f
+
+	measure 'Payables Over Budget (Display)' =
+			VAR _v = SUM ( 'FX Payables'[over_budget_ngn] )
+			RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0;-#,##0.0" ) & "m" )
+		displayFolder: 11 Payables and risk
+		lineageTag: edcad599-a2ba-402b-9344-2c6b391ec7f2
+
+	measure 'Payables Extra in Bad Case (Display)' =
+			VAR _v = SUM ( 'FX Payables'[extra_if_adverse_ngn] )
+			RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0;-#,##0.0" ) & "m" )
+		displayFolder: 11 Payables and risk
+		lineageTag: 0a978d73-76a8-4756-834e-cd84125d5b6c
+
+	measure 'Next Payable Due' = MIN ( 'FX Payables'[due_date] )
+		formatString: d mmm yyyy
+		displayFolder: 11 Payables and risk
+		lineageTag: f4f4d6ba-95a2-41c8-89ac-9b00cafcfc29
+
+	measure 'USD Range 1 Month (Display)' =
+			VAR _lo = CALCULATE ( MAX ( 'FX Range'[range_low] ), 'FX Range'[iso_code] = "USD", 'FX Range'[horizon_days] = 20 )
+			VAR _hi = CALCULATE ( MAX ( 'FX Range'[range_high] ), 'FX Range'[iso_code] = "USD", 'FX Range'[horizon_days] = 20 )
+			RETURN IF ( NOT ISBLANK ( _lo ), FORMAT ( _lo, "#,##0" ) & " to " & FORMAT ( _hi, "#,##0" ) )
+		displayFolder: 11 Payables and risk
+		lineageTag: 7c743a87-8307-444e-8699-d775e9a302a1
+
+	measure 'Alerts Today' = COALESCE ( CALCULATE ( COUNTROWS ( Alerts ), Alerts[alert_date] = TODAY (), Alerts[severity] <> "info" ), 0 )
+		formatString: #,##0
+		displayFolder: 11 Payables and risk
+		lineageTag: c37cf748-5af0-457b-8215-d7c67a6d04da
+
+	measure Headline =
+			VAR _d = [As At Date]
+			VAR _rd = CALCULATE ( MAX ( NFEM[rate_date] ), REMOVEFILTERS ( 'Date' ), NFEM[rate_date] <= _d )
+			VAR _r = CALCULATE ( MAX ( NFEM[nfem_rate] ), REMOVEFILTERS ( 'Date' ), NFEM[rate_date] = _rd )
+			VAR _p = CALCULATE ( MAX ( NFEM[prev_rate] ), REMOVEFILTERS ( 'Date' ), NFEM[rate_date] = _rd )
+			VAR _chg = DIVIDE ( _p, _r ) - 1
+			VAR _sd = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[iso_code] = "USD",
+			    'CCY Daily'[rate_date] <= _d, 'CCY Daily'[rate_date] >= _d - 7, NOT ISBLANK ( 'CCY Daily'[par_sell_min] ) )
+			VAR _s = CALCULATE ( MAX ( 'CCY Daily'[par_sell_min] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[iso_code] = "USD", 'CCY Daily'[rate_date] = _sd )
+			RETURN
+			    "Official dollar " & FORMAT ( _r, "#,##0.00" ) & " on " & FORMAT ( _rd, "d mmm" ) & ", naira "
+			        & IF ( ABS ( _chg ) < 0.00005, "unchanged", FORMAT ( ABS ( _chg ), "0.00%" ) & IF ( _chg > 0, " stronger", " weaker" ) ) & " on the day."
+			        & IF ( NOT ISBLANK ( _s ), " Street dollar " & FORMAT ( _s, "#,##0" ) & ", "
+			            & FORMAT ( ABS ( DIVIDE ( _s, _r ) - 1 ), "0.0%" ) & IF ( _s >= _r, " above", " below" ) & " official." )
+		displayFolder: 0 Summary
+		lineageTag: 6baabf1b-6142-4ac0-8039-979079a9cb07
+
+	measure 'Still to Bid (Display)' =
+			VAR _t = FILTER ( ADDCOLUMNS ( VALUES ( 'FX Payables'[currency] ), "@a", CALCULATE ( SUM ( 'FX Payables'[amount_to_bid] ) ) ), [@a] > 0 )
+			RETURN
+			    IF ( COUNTROWS ( 'FX Payables' ) = 0, "No invoices",
+			        IF ( COUNTROWS ( _t ) = 0, "Nothing",
+			            CONCATENATEX ( _t, 'FX Payables'[currency] & " " & FORMAT ( [@a], "#,##0" ), ", ", [@a], DESC ) ) )
+		displayFolder: 11 Payables and risk
+		lineageTag: 3f800ef7-7454-479e-adc4-563bd01e7ba9
+
+	measure 'Bought (Display)' =
+			VAR _t = FILTER ( ADDCOLUMNS ( VALUES ( 'FX Payables'[currency] ), "@a", CALCULATE ( SUM ( 'FX Payables'[amount_bought] ) ) ), [@a] > 0 )
+			RETURN
+			    IF ( COUNTROWS ( 'FX Payables' ) = 0, "No invoices",
+			        IF ( COUNTROWS ( _t ) = 0, "Nothing",
+			            CONCATENATEX ( _t, 'FX Payables'[currency] & " " & FORMAT ( [@a], "#,##0" ), ", ", [@a], DESC ) ) )
+		displayFolder: 11 Payables and risk
+		lineageTag: eba408d7-1741-44ee-8bbf-452f22680260
+
+	measure 'On Bid (Display)' =
+			VAR _t = FILTER ( ADDCOLUMNS ( VALUES ( 'FX Payables'[currency] ), "@a", CALCULATE ( SUM ( 'FX Payables'[amount_on_bid] ) ) ), [@a] > 0 )
+			RETURN
+			    IF ( COUNTROWS ( 'FX Payables' ) = 0, "No invoices",
+			        IF ( COUNTROWS ( _t ) = 0, "Nothing",
+			            CONCATENATEX ( _t, 'FX Payables'[currency] & " " & FORMAT ( [@a], "#,##0" ), ", ", [@a], DESC ) ) )
+		displayFolder: 11 Payables and risk
+		lineageTag: 7e4f116d-6226-4051-a9a2-0dc35998f27f
+
+	measure 'Bank Cost of What Is Left (Display)' =
+			VAR _v = SUM ( 'FX Payables'[cost_bank_ngn] )
+			RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0" ) & "m", "-" )
+		displayFolder: 11 Payables and risk
+		lineageTag: cb8a140f-26d4-4920-9fde-e7acac601b0d
+
+	measure 'Against Budget (Display)' =
+			VAR _v = SUM ( 'FX Payables'[over_budget_ngn] )
+			RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( ABS ( _v ) / 1000000, "#,##0.0" ) & IF ( _v > 0, "m over", "m under" ), "-" )
+		displayFolder: 11 Payables and risk
+		lineageTag: 0db0b2cc-34f6-45ec-bf15-4ba03ab74095
+
+	measure 'Extra at 1-in-20 High (Display)' =
+			VAR _v = SUM ( 'FX Payables'[extra_if_adverse_ngn] )
+			RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0" ) & "m", "-" )
+		displayFolder: 11 Payables and risk
+		lineageTag: c67818a4-3f35-4bb0-bb9b-b55af5ceaa60
+
+	measure 'Street Dollar (Display)' =
+			VAR _s = CALCULATE ( [Lowest Parallel Sell (As At)], 'CCY Daily'[iso_code] = "USD" )
+			RETURN IF ( ISBLANK ( _s ), "No quote", FORMAT ( _s, "#,##0.00" ) )
+		displayFolder: 0 Summary
+		lineageTag: 2a0de957-977d-4016-9644-f767b26efb7e
+
+	measure 'Street Gap, Dollar' = CALCULATE ( [Parallel Premium vs CBN % (As At)], 'CCY Daily'[iso_code] = "USD" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 0 Summary
+		lineageTag: 5c55ed0d-e140-495c-8608-b736e8885f91
+
+	measure 'Official Rate (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+			VAR _v = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+			RETURN UNICHAR ( 8358 ) & FORMAT ( _v, IF ( _c = "XOF", "#,##0.0000", "#,##0.00" ) )
+		displayFolder: 12 Summary page
+		lineageTag: 637ea6e4-e6c7-4230-8a8f-9b68615e694d
+
+	measure 'Official Label (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			RETURN "Official " & _c & ", " & FORMAT ( CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c ), "ddd d mmm" )
+		displayFolder: 12 Summary page
+		lineageTag: 4134bfff-730b-4da0-8e6f-f38b7b896d00
+
+	measure 'Naira Day (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+			VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+			VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d - 1 )
+			RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+		formatString: ▲ 0.00%;▼ 0.00%;0.00%
+		displayFolder: 12 Summary page
+		lineageTag: 5ecb2802-7b8a-4c73-bae0-0858e80c93e1
+
+	measure 'Naira Day Colour' = IF ( ABS ( [Naira Day (Selected)] ) < 0.01, "#14202B", IF ( [Naira Day (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+		displayFolder: 12 Summary page
+		lineageTag: 5ffe674e-370d-440b-ac65-91829bdf0a50
+
+	measure 'Naira Week (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+			VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+			VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = ( _d - WEEKDAY ( _d, 2 ) + 1 ) - 1 )
+			RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+		formatString: ▲ 0.00%;▼ 0.00%;0.00%
+		displayFolder: 12 Summary page
+		lineageTag: ddb05222-c9ea-4851-8c4c-6bb52c6a604f
+
+	measure 'Naira Week Colour' = IF ( ABS ( [Naira Week (Selected)] ) < 0.01, "#14202B", IF ( [Naira Week (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+		displayFolder: 12 Summary page
+		lineageTag: 937de686-00bf-44ae-9980-aec9580f55ae
+
+	measure 'Naira Month (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+			VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+			VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = DATE ( YEAR ( _d ), MONTH ( _d ), 1 ) - 1 )
+			RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+		formatString: ▲ 0.00%;▼ 0.00%;0.00%
+		displayFolder: 12 Summary page
+		lineageTag: 5489c9d2-5a94-4a4b-a451-d581d5befe93
+
+	measure 'Naira Month Colour' = IF ( ABS ( [Naira Month (Selected)] ) < 0.01, "#14202B", IF ( [Naira Month (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+		displayFolder: 12 Summary page
+		lineageTag: 9b45ac75-607f-46e2-b4fd-a6791cbb9f66
+
+	measure 'Naira Year (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+			VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+			VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = DATE ( YEAR ( _d ), 1, 1 ) - 1 )
+			RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+		formatString: ▲ 0.00%;▼ 0.00%;0.00%
+		displayFolder: 12 Summary page
+		lineageTag: f5b4e716-424b-479f-a90e-e9e9e280b515
+
+	measure 'Naira Year Colour' = IF ( ABS ( [Naira Year (Selected)] ) < 0.01, "#14202B", IF ( [Naira Year (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+		displayFolder: 12 Summary page
+		lineageTag: 5a25cb1d-0057-40c4-a8fe-a7c29ab4dbb9
+
+	measure 'Street Rate (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _last = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c, NOT ISBLANK ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[rate_date] >= _last - 7 )
+			VAR _s = CALCULATE ( MIN ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+			RETURN IF ( ISBLANK ( _d ), "No quote", UNICHAR ( 8358 ) & FORMAT ( _s, IF ( _c = "XOF", "#,##0.0000", "#,##0.00" ) ) )
+		displayFolder: 12 Summary page
+		lineageTag: b3709069-486b-4c03-b55a-6de44a6149bf
+
+	measure 'Street Gap (Selected)' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _last = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c, NOT ISBLANK ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[rate_date] >= _last - 7 )
+			VAR _s = CALCULATE ( MIN ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+			VAR _o = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _last )
+			RETURN IF ( NOT ISBLANK ( _d ), DIVIDE ( _s, _o ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 12 Summary page
+		lineageTag: 88a13542-c9db-4ef5-9d62-f43c9ecdcb7c
+
+	measure 'Summary Sentence' =
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), REMOVEFILTERS ( 'Currency' ), 'CCY Daily'[iso_code] = "USD" )
+			VAR _day = CALCULATE ( [Naira Day (Selected)], REMOVEFILTERS ( 'Currency' ), 'Currency'[iso_code] = "USD" )
+			VAR _mon = CALCULATE ( [Naira Month (Selected)], REMOVEFILTERS ( 'Currency' ), 'Currency'[iso_code] = "USD" )
+			VAR _gap = CALCULATE ( [Street Gap (Selected)], REMOVEFILTERS ( 'Currency' ), 'Currency'[iso_code] = "USD" )
+			VAR _need = [Still to Bid (Display)]
+			RETURN
+			    "The naira was " & IF ( ABS ( _day ) < 0.00005, "unchanged", FORMAT ( ABS ( _day ), "0.00%" ) & IF ( _day > 0, " stronger", " weaker" ) )
+			        & " against the dollar on " & FORMAT ( _d, "dddd d mmmm" )
+			        & IF ( ISBLANK ( _mon ), "", " and is " & IF ( ABS ( _mon ) < 0.00005, "unchanged", FORMAT ( ABS ( _mon ), "0.00%" ) & IF ( _mon > 0, " stronger", " weaker" ) ) & " for the month" ) & "."
+			        & IF ( ISBLANK ( _gap ), "", " A street dollar costs " & FORMAT ( ABS ( _gap ), "0.0%" ) & IF ( _gap >= 0, " more", " less" ) & " than the official rate." )
+			        & IF ( _need IN { "No invoices", "Nothing" }, "", " You still need to bid for " & _need & "." )
+		displayFolder: 12 Summary page
+		lineageTag: 4fba8bde-721e-4f01-9c75-3e2b917c82e3
+
+	measure 'Needs Attention' =
+			VAR _t = FILTER ( Alerts, Alerts[alert_date] = MAX ( 'CCY Daily'[rate_date] ) && Alerts[severity] <> "info" )
+			RETURN
+			    IF ( COUNTROWS ( _t ) = 0, "Nothing needs attention today.",
+			        CONCATENATEX ( TOPN ( 4, _t, Alerts[severity], ASC ), Alerts[title], UNICHAR ( 10 ), Alerts[severity], ASC ) )
+		displayFolder: 12 Summary page
+		lineageTag: 83bc4d73-aa3d-4b94-9321-59c54dc4dd21
+
+	measure 'Chart Official' = MAX ( Outlook[official] )
+		formatString: #,##0.00
+		displayFolder: 12 Summary page
+		lineageTag: 0d14e8f5-3c92-43ee-a751-1d845c8f7e01
+
+	measure 'Chart Street' = MAX ( Outlook[street] )
+		formatString: #,##0.00
+		displayFolder: 12 Summary page
+		lineageTag: fcd11406-ac0a-4229-9d75-4a07ecf03796
+
+	measure 'Chart Range Low' = MIN ( Outlook[range_low] )
+		formatString: #,##0.00
+		displayFolder: 12 Summary page
+		lineageTag: e2bded4a-638b-490e-a79f-1002c0aa32fc
+
+	measure 'Chart Range High' = MAX ( Outlook[range_high] )
+		formatString: #,##0.00
+		displayFolder: 12 Summary page
+		lineageTag: 89f05083-ce7c-4959-9aee-b3b3245e267c
+
+	measure 'Chart Range Middle' = DIVIDE ( [Chart Range Low] + [Chart Range High], 2 )
+		formatString: #,##0.00
+		displayFolder: 12 Summary page
+		lineageTag: 6d7d2c0b-60f1-433d-b177-5e33abb893af
+
+	measure 'Chart Bids' = MAX ( Outlook[bid_rate] )
+		formatString: #,##0.00
+		displayFolder: 12 Summary page
+		lineageTag: f2341581-9b1b-4945-8729-607f96bbfcbd
+
+	measure 'Chart Invoices Due' =
+			VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+			VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+			RETURN IF ( SUM ( Outlook[due_amount] ) > 0, CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d ) )
+		formatString: #,##0.00
+		displayFolder: 12 Summary page
+		lineageTag: 2b5d60fc-0106-46fb-b724-930da48db9d7
+
+	measure 'Amount Due' = SUM ( Outlook[due_amount] )
+		formatString: #,##0
+		displayFolder: 12 Summary page
+		lineageTag: 88942181-8a28-443d-bc1a-1fb6d08a1179
+
+	measure 'Week Close (Official)' = AVERAGE ( 'CCY Weekly'[cbn_close_sell] )
+		displayFolder: 10 Weekly
+		lineageTag: d111755d-95e9-4626-a547-4f34ac9a1f0e
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Weekly'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'Week Low (Street)' = AVERAGE ( 'CCY Weekly'[par_low_sell] )
+		displayFolder: 10 Weekly
+		lineageTag: 28b61dac-ad84-4c2a-8308-8ad41a5f4614
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( 'CCY Weekly'[iso_code] ) = "XOF", "#,##0.0000", "#,##0.00" )
+
+	measure 'Official Central' = [CBN Central Rate]
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 5b42c89a-94ae-4748-9fca-8231b877807b
+
+		formatStringDefinition = IF ( MAX ( 'CBN Rates'[currency_code] ) IN { "XOF", "CFA" }, "#,##0.0000", "#,##0.00" )
+
+	measure 'Official Buying' = [CBN Buying Rate]
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 8d8ec212-c903-4ba2-8435-512b0b412c4e
+
+		formatStringDefinition = IF ( MAX ( 'CBN Rates'[currency_code] ) IN { "XOF", "CFA" }, "#,##0.0000", "#,##0.00" )
+
+	measure 'Official Selling' = [CBN Selling Rate]
+		displayFolder: 7 Other currencies (CBN)
+		lineageTag: 2cfe2b42-fa99-49b4-8cfc-912d10540e89
+
+		formatStringDefinition = IF ( MAX ( 'CBN Rates'[currency_code] ) IN { "XOF", "CFA" }, "#,##0.0000", "#,##0.00" )
+
+	measure 'Next Invoice (Display)' =
+			VAR _d = CALCULATE ( MIN ( 'FX Payables'[due_date] ), 'FX Payables'[amount_open] > 0 )
+			RETURN IF ( ISBLANK ( _d ), "None", FORMAT ( _d, "d mmm yyyy" ) )
+		displayFolder: 11 Payables and risk
+		lineageTag: eddaeca5-ff22-4003-a733-816ad70f0281
+
+	column Value
+		lineageTag: 70114302-40aa-4d43-9ccf-919ba22b13ba
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = { BLANK () }
+

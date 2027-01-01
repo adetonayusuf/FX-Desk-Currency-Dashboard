@@ -1,0 +1,144 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "d2453f2e93615cd2819e",
+  "position": {
+    "x": 24,
+    "y": 192,
+    "z": 3000,
+    "height": 440,
+    "width": 1872,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "date_key"
+                }
+              },
+              "queryRef": "Date.date_key",
+              "nativeQueryRef": "date_key",
+              "displayName": "Date",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "NFEM"
+                        }
+                      },
+                      "Property": "nfem_rate"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(NFEM.nfem_rate)",
+              "nativeQueryRef": "Average of nfem_rate",
+              "displayName": "NFEM rate"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "NFEM"
+                        }
+                      },
+                      "Property": "ma_30td"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(NFEM.ma_30td)",
+              "nativeQueryRef": "Average of ma_30td",
+              "displayName": "30-day average"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "NFEM"
+                        }
+                      },
+                      "Property": "ma_90td"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(NFEM.ma_90td)",
+              "nativeQueryRef": "Average of ma_90td",
+              "displayName": "90-day average"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Date"
+                  }
+                },
+                "Property": "date_key"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'NFEM rate with 30-day and 90-day averages'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

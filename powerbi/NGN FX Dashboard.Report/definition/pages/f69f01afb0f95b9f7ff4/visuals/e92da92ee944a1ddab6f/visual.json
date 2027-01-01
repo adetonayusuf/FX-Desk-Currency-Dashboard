@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "e92da92ee944a1ddab6f",
+  "position": {
+    "x": 24,
+    "y": 62,
+    "z": 1000,
+    "height": 34,
+    "width": 1400,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Showing USD, GBP, EUR and CNY. Change the currencies in the Filters pane (keep to 4 or fewer).",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#566470"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

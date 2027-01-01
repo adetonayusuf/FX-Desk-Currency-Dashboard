@@ -1,0 +1,118 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "e7a3f3666e344aaa8e26",
+  "position": {
+    "x": 24,
+    "y": 216,
+    "z": 3000,
+    "height": 470,
+    "width": 1872,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "date_key"
+                }
+              },
+              "queryRef": "Date.date_key",
+              "nativeQueryRef": "date_key",
+              "displayName": "Date",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "CBN Rebased Index"
+                }
+              },
+              "queryRef": "_Measures.CBN Rebased Index",
+              "nativeQueryRef": "CBN Rebased Index",
+              "displayName": "Index (start = 100)"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "CBN Rates"
+                    }
+                  },
+                  "Property": "currency_code"
+                }
+              },
+              "queryRef": "CBN Rates.currency_code",
+              "nativeQueryRef": "currency_code",
+              "displayName": "Currency"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Date"
+                  }
+                },
+                "Property": "date_key"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Naira cost of each currency, rebased to 100 at the start of the period'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

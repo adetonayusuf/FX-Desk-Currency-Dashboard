@@ -1,0 +1,325 @@
+table Bids
+	lineageTag: 5ea1ea80-3046-443b-906b-c3236b1edaca
+
+	column bid_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 86800cce-0cae-44fb-9b9f-b79323c00efa
+		summarizeBy: sum
+		sourceColumn: bid_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column bid_date
+		dataType: dateTime
+		formatString: ddd d mmm yyyy
+		lineageTag: a93274ec-abeb-4919-be59-714ffcb68f89
+		summarizeBy: none
+		sourceColumn: bid_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column bank_name
+		dataType: string
+		lineageTag: 1dbe8878-fd17-4450-aa39-cc98ddc24d98
+		summarizeBy: none
+		sourceColumn: bank_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column ecd_reference
+		dataType: string
+		lineageTag: 76bbb8c0-5850-44b2-8c6b-88da88372a52
+		summarizeBy: none
+		sourceColumn: ecd_reference
+
+		annotation SummarizationSetBy = Automatic
+
+	column form_m_number
+		dataType: string
+		lineageTag: 079dd7b1-ba92-4899-b929-bd66ff2dec81
+		summarizeBy: none
+		sourceColumn: form_m_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_name
+		dataType: string
+		lineageTag: 48e76961-ac7b-45f0-8dbd-5fffbf76f3c5
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_number
+		dataType: string
+		lineageTag: 620c39e9-5d1f-491f-b308-b7a9d2ceb096
+		summarizeBy: none
+		sourceColumn: invoice_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column purpose
+		dataType: string
+		lineageTag: 6282c3ac-c88e-4409-a613-59663f908504
+		summarizeBy: none
+		sourceColumn: purpose
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency
+		dataType: string
+		lineageTag: b76fe72c-c175-4382-8e57-bcf6f4cf8598
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 04819b47-160a-4660-bcbc-947ecfe13195
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_requested
+		dataType: double
+		lineageTag: 13b7d859-a52e-4b15-bfda-2f2f4ef3c562
+		summarizeBy: sum
+		sourceColumn: amount_requested
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column amount_allocated
+		dataType: double
+		lineageTag: fdfbfbf1-4bc6-4993-b640-f8df279a95e8
+		summarizeBy: sum
+		sourceColumn: amount_allocated
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column amount_unallocated
+		dataType: double
+		lineageTag: fccf679b-fff4-45e4-9988-40b3a85e2fb5
+		summarizeBy: sum
+		sourceColumn: amount_unallocated
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_rate
+		dataType: double
+		lineageTag: 6706c43d-cd3a-4df9-8771-399820600033
+		summarizeBy: sum
+		sourceColumn: fill_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bid_rate
+		dataType: double
+		lineageTag: 5c0af69c-dc88-42e5-85db-2a660fbc44cd
+		summarizeBy: sum
+		sourceColumn: bid_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column executed_rate
+		dataType: double
+		lineageTag: 3301f692-b028-4b28-92c4-2604bddb1544
+		summarizeBy: sum
+		sourceColumn: executed_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bank_charges_ngn
+		dataType: double
+		lineageTag: af20b2ea-2d7a-465f-99ac-fef2beadaa22
+		summarizeBy: sum
+		sourceColumn: bank_charges_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column settlement_date
+		dataType: dateTime
+		formatString: ddd d mmm yyyy
+		lineageTag: 6a7ae788-3e6a-443d-bbac-6998789a14fe
+		summarizeBy: none
+		sourceColumn: settlement_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_to_settle
+		dataType: int64
+		formatString: 0
+		lineageTag: e14b15e0-a688-44d9-b6e0-128405958fe4
+		summarizeBy: sum
+		sourceColumn: days_to_settle
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_pending
+		dataType: int64
+		formatString: 0
+		lineageTag: d6143c41-d59e-4875-8824-3353ce6c1f42
+		summarizeBy: sum
+		sourceColumn: days_pending
+
+		annotation SummarizationSetBy = Automatic
+
+	column pending_alert
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4a8188b1-6c21-472e-88dd-591504a9b6fa
+		summarizeBy: none
+		sourceColumn: pending_alert
+
+		annotation SummarizationSetBy = Automatic
+
+	column nfem_date_at_bid
+		dataType: dateTime
+		formatString: ddd d mmm yyyy
+		lineageTag: 9ea5f293-2ae3-473a-9d05-5685ab0b9c3d
+		summarizeBy: none
+		sourceColumn: nfem_date_at_bid
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nfem_rate_at_bid
+		dataType: double
+		lineageTag: d9826de1-7ca1-4679-a23d-7682372913bd
+		summarizeBy: sum
+		sourceColumn: nfem_rate_at_bid
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_rate_at_settlement
+		dataType: double
+		lineageTag: 824ea742-5b45-419c-8c66-e0de2596566e
+		summarizeBy: sum
+		sourceColumn: nfem_rate_at_settlement
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_rate_latest
+		dataType: double
+		lineageTag: cb7727d3-655c-4f3b-a304-5effbdd6248b
+		summarizeBy: sum
+		sourceColumn: nfem_rate_latest
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_vs_nfem_ngn
+		dataType: double
+		lineageTag: 92adc8b8-3c3b-4c75-ad0f-465932269dbc
+		summarizeBy: sum
+		sourceColumn: margin_vs_nfem_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_vs_nfem_pct
+		dataType: double
+		lineageTag: 705dda3c-a701-4d37-8152-8883ce6df2ad
+		summarizeBy: sum
+		sourceColumn: margin_vs_nfem_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column naira_cost
+		dataType: double
+		lineageTag: ccd07c07-e618-437f-8233-c825df85a8eb
+		summarizeBy: sum
+		sourceColumn: naira_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_cost_ngn
+		dataType: double
+		lineageTag: 495a40f9-f2ed-4bf3-8419-ba6a08df081a
+		summarizeBy: sum
+		sourceColumn: margin_cost_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column all_in_rate
+		dataType: double
+		lineageTag: 5975721e-09bb-455f-8f9f-7799926967f5
+		summarizeBy: sum
+		sourceColumn: all_in_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column open_exposure_ngn_at_latest_nfem
+		dataType: double
+		lineageTag: f04d1309-9b08-4ed2-a859-f59624be19c6
+		summarizeBy: sum
+		sourceColumn: open_exposure_ngn_at_latest_nfem
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column row_key
+		dataType: string
+		lineageTag: 1fa2e045-f10d-573d-adb1-eb9aa9fe4095
+		summarizeBy: none
+		sourceColumn: row_key
+
+		annotation SummarizationSetBy = User
+
+	column linked_payable
+		dataType: string
+		lineageTag: d1032e0a-db68-5e69-ab9c-b07a92f229d6
+		summarizeBy: none
+		sourceColumn: linked_payable
+
+		annotation SummarizationSetBy = User
+
+	partition Bids = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    gold_v_fx_bid = Source{[Schema="gold",Item="v_fx_bid"]}[Data]
+				in
+				    gold_v_fx_bid
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

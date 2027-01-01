@@ -1,0 +1,194 @@
+table 'NFEM Weekly'
+	lineageTag: 9cfee8ea-1307-4c85-9d5d-0fcd24e1307a
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f6ec0556-23da-4e89-887b-a5a52a756bdb
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e04ad26e-29e7-4903-ade9-053a8f807046
+		summarizeBy: none
+		sourceColumn: week_end
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_label
+		dataType: string
+		lineageTag: ccc93380-b43f-4a22-ace4-28dbd20bfdd9
+		summarizeBy: none
+		sourceColumn: week_label
+
+		annotation SummarizationSetBy = User
+
+	column first_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0661f413-cfde-41f5-b1f4-1f804db7de24
+		summarizeBy: none
+		sourceColumn: first_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 85dd1a6b-0de9-451c-95e2-854968b1c528
+		summarizeBy: none
+		sourceColumn: last_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column trading_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 95de7e7b-f3f9-4c16-b78a-2a2c25fd7dc6
+		summarizeBy: none
+		sourceColumn: trading_days
+
+		annotation SummarizationSetBy = User
+
+	column open_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 6f61cf7a-c024-43e8-9161-340f293528ab
+		summarizeBy: none
+		sourceColumn: open_rate
+
+		annotation SummarizationSetBy = User
+
+	column close_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 604a1c5f-2e8a-4b45-a37c-c50c112bc28d
+		summarizeBy: none
+		sourceColumn: close_rate
+
+		annotation SummarizationSetBy = User
+
+	column prev_close_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 852f7225-dc1a-415d-9c54-d4ad38898bf5
+		summarizeBy: none
+		sourceColumn: prev_close_rate
+
+		annotation SummarizationSetBy = User
+
+	column wow_change_pct
+		dataType: double
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 9be982cc-dce2-42dc-8cd9-de727f24f9fb
+		summarizeBy: none
+		sourceColumn: wow_change_pct
+
+		annotation SummarizationSetBy = User
+
+	column naira_wow_pct
+		dataType: double
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 64648fae-280b-45d3-93b5-94e140ff902f
+		summarizeBy: none
+		sourceColumn: naira_wow_pct
+
+		annotation SummarizationSetBy = User
+
+	column high_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 51d132e7-3667-433e-8070-d8ae8cd49e62
+		summarizeBy: none
+		sourceColumn: high_rate
+
+		annotation SummarizationSetBy = User
+
+	column low_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b671434e-fa29-4f85-babf-1c4995030ca1
+		summarizeBy: none
+		sourceColumn: low_rate
+
+		annotation SummarizationSetBy = User
+
+	column range_ngn
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 312f4d70-bd01-41d4-a9a9-82123158d6dd
+		summarizeBy: none
+		sourceColumn: range_ngn
+
+		annotation SummarizationSetBy = User
+
+	column avg_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: bf3ad542-a07a-44b1-8ddd-7518dfffa57e
+		summarizeBy: none
+		sourceColumn: avg_rate
+
+		annotation SummarizationSetBy = User
+
+	column turnover_usd
+		dataType: double
+		formatString: #,##0
+		lineageTag: a4fc8b01-291e-42ef-a10f-066b2da881b5
+		summarizeBy: none
+		sourceColumn: turnover_usd
+
+		annotation SummarizationSetBy = User
+
+	column deals
+		dataType: int64
+		formatString: #,##0
+		lineageTag: fe63b610-a1bd-4191-b5ef-3c90385430c3
+		summarizeBy: none
+		sourceColumn: deals
+
+		annotation SummarizationSetBy = User
+
+	column turnover_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a018b8f-ce32-42ec-a64f-729f8cf23415
+		summarizeBy: none
+		sourceColumn: turnover_days
+
+		annotation SummarizationSetBy = User
+
+	column vol_annualised
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b5e61db5-9df4-484a-b44d-ba578b76a4ca
+		summarizeBy: none
+		sourceColumn: vol_annualised
+
+		annotation SummarizationSetBy = User
+
+	partition 'NFEM Weekly' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    Nav = Source{[Schema="gold",Item="v_nfem_weekly"]}[Data]
+				in
+				    Nav
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

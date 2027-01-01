@@ -1,0 +1,151 @@
+table Date
+	lineageTag: 0f0cdd07-1172-462f-90c7-33aae6ab14c8
+	dataCategory: Time
+
+	column date_key
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 35713437-6025-4630-a235-036b3b1e4317
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: fa564733-a5d9-4c8c-9c7d-60a75135a1fa
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c81faa9-b6b7-4b43-bde3-7d804ccb7bcd
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 461f33d5-bd6f-445b-800f-bab9357439d9
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: a6c97db1-ca25-40bb-bdb4-fa623211352e
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 8341d9fa-93f3-413f-9dd1-0955e5b4adb0
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		lineageTag: f2c1c376-e503-4c23-8f28-38729820d740
+		summarizeBy: sum
+		sourceColumn: week_of_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: c00fd8c3-032b-4d80-8167-b51c5a9c0490
+		summarizeBy: sum
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: 3027cfa7-e661-4bab-b381-8baba2480c93
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ee337448-c27e-4dce-9ee3-e5eed55eba13
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_ng_public_holiday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1bb5d3d7-5cbd-4d2d-8d58-d5f10bd662e1
+		summarizeBy: none
+		sourceColumn: is_ng_public_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column holiday_name
+		dataType: string
+		lineageTag: 37bf83eb-54cc-47bb-8fc2-740ef13f2b57
+		summarizeBy: none
+		sourceColumn: holiday_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_business_day
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3846f4c4-d9fa-46e5-b177-908869a84638
+		summarizeBy: none
+		sourceColumn: is_business_day
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source     = PostgreSQL.Database("localhost", "ngn_fx"),
+				    DimDate    = Source{[Schema = "gold", Item = "dim_date"]}[Data],
+				    NfemDaily  = Source{[Schema = "silver", Item = "cbn_nfem_daily"]}[Data],
+				    FirstRate  = List.Min(NfemDaily[rate_date]),
+				    Today      = Date.From(DateTime.LocalNow()),
+				    Filtered   = Table.SelectRows(DimDate, each [date_key] >= FirstRate and [date_key] <= Today),
+				    Typed      = Table.TransformColumnTypes(
+				                    Filtered,
+				                    {
+				                        {"date_key", type date},
+				                        {"year", Int64.Type},
+				                        {"quarter", Int64.Type},
+				                        {"month", Int64.Type},
+				                        {"week_of_year", Int64.Type},
+				                        {"day_of_week", Int64.Type},
+				                        {"is_weekend", type logical},
+				                        {"is_ng_public_holiday", type logical},
+				                        {"is_business_day", type logical}
+				                    }
+				                 )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

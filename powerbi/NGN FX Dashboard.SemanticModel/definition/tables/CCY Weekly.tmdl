@@ -1,0 +1,219 @@
+table 'CCY Weekly'
+	lineageTag: 8801d923-fc36-4e76-8859-b4992e7182dc
+
+	column iso_code
+		dataType: string
+		lineageTag: 8493c252-667c-4e3a-b270-1c44d29afdd8
+		summarizeBy: none
+		sourceColumn: iso_code
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column display_name
+		dataType: string
+		lineageTag: 41d4b681-ccd2-4e69-aaee-ed44656918ee
+		summarizeBy: none
+		sourceColumn: display_name
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: fe11fe30-96cc-44f4-a12c-c0a82ab398e5
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 48da5644-76f6-4d82-ba3e-d6ce32669fe1
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b1c1725b-a413-4b0e-b409-7da54bfe4aac
+		summarizeBy: none
+		sourceColumn: week_end
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_label
+		dataType: string
+		lineageTag: 45983193-0047-463b-a77b-beca8672b34b
+		summarizeBy: none
+		sourceColumn: week_label
+
+		annotation SummarizationSetBy = User
+
+	column last_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 987eb202-714e-4340-b18b-4061259dc063
+		summarizeBy: none
+		sourceColumn: last_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cbn_days
+		dataType: int64
+		formatString: 0
+		lineageTag: c319bccd-b08d-48af-b4f9-5939900d3997
+		summarizeBy: none
+		sourceColumn: cbn_days
+
+		annotation SummarizationSetBy = User
+
+	column cbn_open_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 165aaeff-89f7-4d90-a410-783642f81ebc
+		summarizeBy: none
+		sourceColumn: cbn_open_sell
+
+		annotation SummarizationSetBy = User
+
+	column cbn_close_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 781b2341-13af-4330-bbd8-93cda4d07486
+		summarizeBy: none
+		sourceColumn: cbn_close_sell
+
+		annotation SummarizationSetBy = User
+
+	column cbn_close_central
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: e328d2b4-54ba-4de8-9b01-b80b26327f8a
+		summarizeBy: none
+		sourceColumn: cbn_close_central
+
+		annotation SummarizationSetBy = User
+
+	column cbn_high_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: fab00657-ec8a-44ba-ab6e-07df9dbb8105
+		summarizeBy: none
+		sourceColumn: cbn_high_sell
+
+		annotation SummarizationSetBy = User
+
+	column cbn_low_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: f6f3fa76-42f6-4721-9f21-3d6aaafd14bf
+		summarizeBy: none
+		sourceColumn: cbn_low_sell
+
+		annotation SummarizationSetBy = User
+
+	column cbn_avg_central
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 93660de9-db36-48bf-9165-9e880374b037
+		summarizeBy: none
+		sourceColumn: cbn_avg_central
+
+		annotation SummarizationSetBy = User
+
+	column cbn_wow_pct
+		dataType: double
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: aad206f9-fc89-4cde-96fe-8f2bcd0e06e8
+		summarizeBy: none
+		sourceColumn: cbn_wow_pct
+
+		annotation SummarizationSetBy = User
+
+	column naira_wow_pct
+		dataType: double
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 5cd92096-a0a9-46cc-9d04-f9776898614d
+		summarizeBy: none
+		sourceColumn: naira_wow_pct
+
+		annotation SummarizationSetBy = User
+
+	column par_low_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 12a660ec-86da-4ca4-bd99-4751406c5b6a
+		summarizeBy: none
+		sourceColumn: par_low_sell
+
+		annotation SummarizationSetBy = User
+
+	column par_avg_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 860e9476-e027-4cf5-969e-aad1259d47b6
+		summarizeBy: none
+		sourceColumn: par_avg_sell
+
+		annotation SummarizationSetBy = User
+
+	column par_best_buy
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 101cf53d-2e8c-473c-90be-5db1cd4cd71a
+		summarizeBy: none
+		sourceColumn: par_best_buy
+
+		annotation SummarizationSetBy = User
+
+	column par_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e52cc6b-ecae-4b21-a4be-f873984b5e62
+		summarizeBy: none
+		sourceColumn: par_days
+
+		annotation SummarizationSetBy = User
+
+	column par_avg_premium_pct
+		dataType: double
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: dda4b3ba-d5f5-4d42-b98e-27bddb860f9a
+		summarizeBy: none
+		sourceColumn: par_avg_premium_pct
+
+		annotation SummarizationSetBy = User
+
+	column verto_avg_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 6c4463bb-1016-4ee7-bc9b-bde87bf61dde
+		summarizeBy: none
+		sourceColumn: verto_avg_sell
+
+		annotation SummarizationSetBy = User
+
+	partition 'CCY Weekly' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    Nav = Source{[Schema="gold",Item="v_ccy_weekly"]}[Data]
+				in
+				    Nav
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

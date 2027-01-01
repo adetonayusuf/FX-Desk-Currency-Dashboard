@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "4ce4ea9143514d2e7d28",
+  "position": {
+    "x": 24,
+    "y": 1004,
+    "z": 5000,
+    "height": 60,
+    "width": 1872,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Enter invoices and bids in data/manual/NGN FX Inputs.xlsx. A bid linked to an invoice is taken off it. Bank cost is the official rate plus your usual margin. The 1-in-20 high is given up to 60 trading days ahead. It is a guide to risk, not a forecast.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#566470"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

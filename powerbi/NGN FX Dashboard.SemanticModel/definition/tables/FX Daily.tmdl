@@ -1,0 +1,303 @@
+table 'FX Daily'
+	lineageTag: bacbf98d-4c40-4a18-b46c-58b78c09482e
+
+	column rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4e17290c-218c-481e-8162-b78b41cb26ed
+		summarizeBy: none
+		sourceColumn: rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_business_day
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b7032c98-57ba-454c-904c-41d63c7322b8
+		summarizeBy: none
+		sourceColumn: is_business_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 551f4e50-b7d2-4c33-96fd-bc28a86957e7
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_ng_public_holiday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ce887466-9b51-453c-8270-65aba8b47376
+		summarizeBy: none
+		sourceColumn: is_ng_public_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column nfem_rate
+		dataType: double
+		lineageTag: 978a4942-1fc3-4405-8daf-97d8b1763868
+		summarizeBy: sum
+		sourceColumn: nfem_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_rate_date_used
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1863570e-c7c6-4930-8a97-d8c255cc382c
+		summarizeBy: none
+		sourceColumn: nfem_rate_date_used
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nfem_rate_cf
+		dataType: double
+		lineageTag: 3978936d-957c-4cd8-991c-ca2218df266a
+		summarizeBy: sum
+		sourceColumn: nfem_rate_cf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_closing_rate
+		dataType: double
+		lineageTag: 1f28bf0c-4ff2-45d5-803d-c9db0e5055c8
+		summarizeBy: sum
+		sourceColumn: nfem_closing_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_highest_rate
+		dataType: double
+		lineageTag: 8dac475f-5e45-484b-a3e0-e85ce75b35db
+		summarizeBy: sum
+		sourceColumn: nfem_highest_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_lowest_rate
+		dataType: double
+		lineageTag: 0270acea-8c04-4471-9b82-86e1b474db82
+		summarizeBy: sum
+		sourceColumn: nfem_lowest_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_total_turnover_usd
+		dataType: double
+		lineageTag: d25403bc-3337-4704-9fbc-9f11bad5770d
+		summarizeBy: sum
+		sourceColumn: nfem_total_turnover_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cbn_usd_buying
+		dataType: double
+		lineageTag: d598cdea-5b72-45df-b9cd-5b7d3a114e5d
+		summarizeBy: sum
+		sourceColumn: cbn_usd_buying
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cbn_usd_central
+		dataType: double
+		lineageTag: 7b2faced-1504-42e4-9675-a4e9477554b6
+		summarizeBy: sum
+		sourceColumn: cbn_usd_central
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cbn_usd_selling
+		dataType: double
+		lineageTag: 32428c2d-a847-495f-b89a-25c6c4d90ec5
+		summarizeBy: sum
+		sourceColumn: cbn_usd_selling
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fmdq_close
+		dataType: double
+		lineageTag: 9b782edb-6d2d-4fab-9182-b296b737e212
+		summarizeBy: sum
+		sourceColumn: fmdq_close
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column verto_buy
+		dataType: double
+		lineageTag: 4e5128e5-e571-435b-ad18-ecab359af3fc
+		summarizeBy: sum
+		sourceColumn: verto_buy
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column verto_sell
+		dataType: double
+		lineageTag: 8c3e3e8e-1e94-4ae2-8816-eec94a6aadf1
+		summarizeBy: sum
+		sourceColumn: verto_sell
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bank_sell_avg
+		dataType: double
+		lineageTag: 3d3b8372-a0f0-4888-a155-eefa9fb27a2a
+		summarizeBy: sum
+		sourceColumn: bank_sell_avg
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column parallel_sell_median
+		dataType: double
+		lineageTag: adfff6e1-764f-467b-8be2-12d258b01e69
+		summarizeBy: sum
+		sourceColumn: parallel_sell_median
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column parallel_buy_median
+		dataType: double
+		lineageTag: 4e0d699d-a09e-46b7-a6fc-247ec9236b19
+		summarizeBy: sum
+		sourceColumn: parallel_buy_median
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column parallel_sell_min
+		dataType: double
+		lineageTag: ef2f7a72-8d03-40ee-8970-87b7256023cc
+		summarizeBy: sum
+		sourceColumn: parallel_sell_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column parallel_sell_max
+		dataType: double
+		lineageTag: d1409e19-6cc0-42ab-86cb-26bd7484edb1
+		summarizeBy: sum
+		sourceColumn: parallel_sell_max
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_sell_sources
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d9ed7fe-af0c-4ba6-8161-eecf81d58867
+		summarizeBy: sum
+		sourceColumn: n_sell_sources
+
+		annotation SummarizationSetBy = Automatic
+
+	column parallel_confidence
+		dataType: string
+		lineageTag: f387fc65-106b-4269-822c-17efb8d9e869
+		summarizeBy: none
+		sourceColumn: parallel_confidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column parallel_premium_ngn
+		dataType: double
+		lineageTag: 6d4fdd8a-330c-48c4-94a9-367f7b41354a
+		summarizeBy: sum
+		sourceColumn: parallel_premium_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column parallel_premium_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: cd1450fe-631b-4bd9-968a-200ae0a0f6f9
+		summarizeBy: sum
+		sourceColumn: parallel_premium_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column verto_premium_ngn
+		dataType: double
+		lineageTag: 5afaecb4-e0b0-400b-820b-2f354fd69982
+		summarizeBy: sum
+		sourceColumn: verto_premium_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column verto_premium_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 05a425b6-dc72-44d2-9e2e-0df6f52fcd67
+		summarizeBy: sum
+		sourceColumn: verto_premium_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column premium_alert
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0ca77084-2030-4b41-bfe6-1e8c052f2169
+		summarizeBy: none
+		sourceColumn: premium_alert
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'FX Daily' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    gold_v_fx_daily_usd = Source{[Schema="gold",Item="v_fx_daily_usd"]}[Data]
+				in
+				    gold_v_fx_daily_usd
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

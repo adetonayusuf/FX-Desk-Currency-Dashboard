@@ -1,0 +1,95 @@
+table 'Source Quotes'
+	lineageTag: 0db657e6-4bff-418d-8196-d9e723c7aa85
+
+	column rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e02c4924-957b-469d-ad7b-eda90fd623ff
+		summarizeBy: none
+		sourceColumn: rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_code
+		dataType: string
+		lineageTag: 05949c3b-177a-4549-9bce-29cefb7f4e45
+		summarizeBy: none
+		sourceColumn: source_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_name
+		dataType: string
+		lineageTag: f61a0c1c-8e5c-4988-998d-d8b0aacd96d6
+		summarizeBy: none
+		sourceColumn: source_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_segment
+		dataType: string
+		lineageTag: aea3384f-c310-49a2-be92-5d36d5740315
+		summarizeBy: none
+		sourceColumn: market_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_executable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d858dc3e-ac65-4cbc-a827-bccb50fb6bf8
+		summarizeBy: none
+		sourceColumn: is_executable
+
+		annotation SummarizationSetBy = Automatic
+
+	column rate_type
+		dataType: string
+		lineageTag: b0a23144-ebf6-4325-a9f1-a3f5d8c26712
+		summarizeBy: none
+		sourceColumn: rate_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column location
+		dataType: string
+		lineageTag: 11a8cf6e-4c1c-4b13-a294-fdc043f99b3e
+		summarizeBy: none
+		sourceColumn: location
+
+		annotation SummarizationSetBy = Automatic
+
+	column rate
+		dataType: double
+		lineageTag: c8b9ed7b-5807-47e1-bba5-2c2bca16fefd
+		summarizeBy: sum
+		sourceColumn: rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column observed_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: aab454fe-2644-4821-b4f2-4f0e83670366
+		summarizeBy: none
+		sourceColumn: observed_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Source Quotes' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    gold_v_source_daily_usd = Source{[Schema="gold",Item="v_source_daily_usd"]}[Data]
+				in
+				    gold_v_source_daily_usd
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,100 @@
+table 'CBN Rates'
+	lineageTag: 3a3c39bc-991a-48bb-add4-e9c77eac705b
+
+	column rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9585c045-6ac6-49f8-a7db-45749aaf5b1f
+		summarizeBy: none
+		sourceColumn: rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cbn_label
+		dataType: string
+		lineageTag: 806b02ee-f1d0-49dc-8368-5067cf715909
+		summarizeBy: none
+		sourceColumn: cbn_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency_code
+		dataType: string
+		lineageTag: 8ef87ebd-8a95-4cf3-abb1-e9c46fffff51
+		summarizeBy: none
+		sourceColumn: currency_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency_name
+		dataType: string
+		lineageTag: 780bdc33-389d-46a4-baf4-aa80c4e15a12
+		summarizeBy: none
+		sourceColumn: currency_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column buying_rate
+		dataType: double
+		lineageTag: be894059-8742-4785-8677-e3dc9466e558
+		summarizeBy: sum
+		sourceColumn: buying_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column central_rate
+		dataType: double
+		lineageTag: 071c6584-0612-4657-8795-82bf742aa7c8
+		summarizeBy: sum
+		sourceColumn: central_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column selling_rate
+		dataType: double
+		lineageTag: 2018378c-fda5-4c2d-b799-4b5fe4c22e39
+		summarizeBy: sum
+		sourceColumn: selling_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column spread_ngn
+		dataType: double
+		lineageTag: 069016ca-fff9-4fb5-890a-66588cf7ab23
+		summarizeBy: sum
+		sourceColumn: spread_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_unmapped
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7d042189-f318-440a-880f-d20170232a01
+		summarizeBy: none
+		sourceColumn: is_unmapped
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'CBN Rates' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    gold_v_cbn_exchange_rate = Source{[Schema="gold",Item="v_cbn_exchange_rate"]}[Data]
+				in
+				    gold_v_cbn_exchange_rate
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

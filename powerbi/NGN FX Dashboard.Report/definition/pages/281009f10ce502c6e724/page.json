@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "281009f10ce502c6e724",
+  "displayName": "Summary",
+  "displayOption": "FitToWidth",
+  "height": 1530,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "92037272341745476b27",
+      "target": "53f381a493ba851652ca",
+      "type": "NoFilter"
+    },
+    {
+      "source": "92037272341745476b27",
+      "target": "fde35f8ba2003a429696",
+      "type": "NoFilter"
+    },
+    {
+      "source": "92037272341745476b27",
+      "target": "ec11618938f5f30ba7de",
+      "type": "NoFilter"
+    },
+    {
+      "source": "92037272341745476b27",
+      "target": "035e9611e674c80b7980",
+      "type": "NoFilter"
+    },
+    {
+      "source": "92037272341745476b27",
+      "target": "384eb6f75cc943186191",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "384eb6f75cc943186191",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "ec11618938f5f30ba7de",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "035e9611e674c80b7980",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "13b298434a5270457603",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "8fe6fc19a7a1da36588a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "8aebec6420673f2e0c42",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "bbbd8f4c292e381a318b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "d513e76598fdde370db6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fde35f8ba2003a429696",
+      "target": "92037272341745476b27",
+      "type": "NoFilter"
+    }
+  ]
+}

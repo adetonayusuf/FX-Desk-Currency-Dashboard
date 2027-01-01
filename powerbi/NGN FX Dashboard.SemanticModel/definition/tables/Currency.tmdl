@@ -1,0 +1,36 @@
+table Currency
+	lineageTag: 2cfcc34f-8fba-56e5-8251-1ba8a072001b
+
+	column iso_code
+		lineageTag: fe3d91e3-c36b-5b16-a905-142d3a0e6c2a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [iso_code]
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column currency_name
+		lineageTag: 95a940a5-926c-5934-a82a-16b341f31b31
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [currency_name]
+
+		annotation SummarizationSetBy = User
+
+	column sort_order
+		formatString: 0
+		lineageTag: 26963d0b-b8ef-5bc5-9d8e-a845d3276f1a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [sort_order]
+
+		annotation SummarizationSetBy = User
+
+	partition Currency = calculated
+		mode: import
+		source =
+				DATATABLE ( "iso_code", STRING, "currency_name", STRING, "sort_order", INTEGER,
+				    { { "USD", "US dollar", 1 }, { "GBP", "Pound sterling", 2 }, { "EUR", "Euro", 3 },
+				      { "CNY", "Chinese yuan (RMB)", 4 }, { "XOF", "West African CFA franc", 5 }, { "CAD", "Canadian dollar", 6 } } )
+

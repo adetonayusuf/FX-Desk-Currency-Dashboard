@@ -1,0 +1,107 @@
+table 'NFEM Monthly'
+	lineageTag: 61b9017a-0a01-5f71-9f5f-a9e4697c8668
+
+	column month_start
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 98798e0e-b051-5e93-8d63-4eb56add9a21
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: 0ea5e759-5099-54d2-a84c-f59343eae0a7
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = User
+
+	column trading_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 40ffa92d-ae56-5f1f-8198-d1bd0ee5361d
+		summarizeBy: none
+		sourceColumn: trading_days
+
+		annotation SummarizationSetBy = User
+
+	column open_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7661b2af-21ad-51c6-9cc8-b93e14247317
+		summarizeBy: none
+		sourceColumn: open_rate
+
+		annotation SummarizationSetBy = User
+
+	column close_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 4a0c2fae-11b7-5f54-8614-c2a784fbd067
+		summarizeBy: none
+		sourceColumn: close_rate
+
+		annotation SummarizationSetBy = User
+
+	column high_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 6c20eab5-b41b-5b21-9071-7b6d009692ed
+		summarizeBy: none
+		sourceColumn: high_rate
+
+		annotation SummarizationSetBy = User
+
+	column low_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7e5a2f22-c3cf-59f8-8f7a-fbc07c86185a
+		summarizeBy: none
+		sourceColumn: low_rate
+
+		annotation SummarizationSetBy = User
+
+	column avg_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 3370d753-f4b3-5cdf-b3d9-d06e6ae6c5fa
+		summarizeBy: none
+		sourceColumn: avg_rate
+
+		annotation SummarizationSetBy = User
+
+	column turnover_usd
+		dataType: double
+		formatString: #,##0
+		lineageTag: 67ebaab4-efa9-5b83-8d15-2274a52ff83f
+		summarizeBy: none
+		sourceColumn: turnover_usd
+
+		annotation SummarizationSetBy = User
+
+	column naira_mom_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 3ed99366-3ca5-5f95-b66f-597b656a544a
+		summarizeBy: none
+		sourceColumn: naira_mom_pct
+
+		annotation SummarizationSetBy = User
+
+	partition 'NFEM Monthly' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    Nav = Source{[Schema="gold",Item="v_nfem_monthly"]}[Data]
+				in
+				    Nav
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

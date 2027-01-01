@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "090fc1d3c15380807c4f",
+  "position": {
+    "x": 24,
+    "y": 62,
+    "z": 1000,
+    "height": 34,
+    "width": 1872,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Monday-Friday weeks, last 13 weeks (narrow with the slider). CBN figures use published days only. Naira change: positive means the naira strengthened. Street rates are indicative quotes.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#566470"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

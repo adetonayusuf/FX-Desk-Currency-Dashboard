@@ -1,0 +1,283 @@
+table 'FX Payables'
+	lineageTag: 98a6d633-07df-5195-9822-371d50933737
+
+	column row_key
+		dataType: string
+		lineageTag: 8cd4cddd-7524-5931-9ff3-ddcfc38fd14d
+		summarizeBy: none
+		sourceColumn: row_key
+
+		annotation SummarizationSetBy = User
+
+	column supplier_name
+		dataType: string
+		lineageTag: e72fa2e0-95a0-5df7-84de-4be44b2578b4
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+		annotation SummarizationSetBy = User
+
+	column invoice_number
+		dataType: string
+		lineageTag: 65bf5d50-c148-5352-ad26-e42a4dc18956
+		summarizeBy: none
+		sourceColumn: invoice_number
+
+		annotation SummarizationSetBy = User
+
+	column form_m_number
+		dataType: string
+		lineageTag: 34336751-ddca-5bb1-bf9b-588d22af629a
+		summarizeBy: none
+		sourceColumn: form_m_number
+
+		annotation SummarizationSetBy = User
+
+	column currency
+		dataType: string
+		lineageTag: 59383b67-9ec1-5eda-9e79-34b48b19151b
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = User
+
+	column amount
+		dataType: double
+		formatString: #,##0
+		lineageTag: 3a57c007-b5f0-52e4-875e-ff8f13749fa2
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = User
+
+	column amount_covered
+		dataType: double
+		formatString: #,##0
+		lineageTag: dc74495d-1409-5ab3-a2bc-7cbb73245af1
+		summarizeBy: none
+		sourceColumn: amount_covered
+
+		annotation SummarizationSetBy = User
+
+	column amount_open
+		dataType: double
+		formatString: #,##0
+		lineageTag: 1f6a3396-ce63-51d2-80db-e950916b3410
+		summarizeBy: none
+		sourceColumn: amount_open
+
+		annotation SummarizationSetBy = User
+
+	column due_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: a83ab767-e57d-5e7c-b404-520a7c869e2d
+		summarizeBy: none
+		sourceColumn: due_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_to_due
+		dataType: int64
+		formatString: 0
+		lineageTag: 1048b570-be40-573f-92f7-b3d72812ef56
+		summarizeBy: none
+		sourceColumn: days_to_due
+
+		annotation SummarizationSetBy = User
+
+	column due_bucket
+		dataType: string
+		lineageTag: 99404387-d484-5d8b-94cf-10c4ca0986b5
+		summarizeBy: none
+		sourceColumn: due_bucket
+
+		annotation SummarizationSetBy = User
+
+	column trading_days_to_due
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d682015-a3ba-52aa-a374-55a0c259d1f4
+		summarizeBy: none
+		sourceColumn: trading_days_to_due
+
+		annotation SummarizationSetBy = User
+
+	column budget_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: eed463af-6a91-549e-8ee3-b7fcce1b23f5
+		summarizeBy: none
+		sourceColumn: budget_rate
+
+		annotation SummarizationSetBy = User
+
+	column cbn_rate_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ca7fc774-fb8d-5c71-9402-8a9166efd7b1
+		summarizeBy: none
+		sourceColumn: cbn_rate_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column official_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 2afa895b-3752-575e-917a-77adff9eb1d5
+		summarizeBy: none
+		sourceColumn: official_rate
+
+		annotation SummarizationSetBy = User
+
+	column street_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 38855f99-302f-5327-946a-a2af973d86f3
+		summarizeBy: none
+		sourceColumn: street_rate
+
+		annotation SummarizationSetBy = User
+
+	column adverse_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 708f382c-e91a-548a-8630-608079489ce4
+		summarizeBy: none
+		sourceColumn: adverse_rate
+
+		annotation SummarizationSetBy = User
+
+	column cost_official_ngn
+		dataType: double
+		formatString: #,##0
+		lineageTag: 9969afa8-e7a9-5034-b7b2-4633594bcd14
+		summarizeBy: none
+		sourceColumn: cost_official_ngn
+
+		annotation SummarizationSetBy = User
+
+	column cost_street_ngn
+		dataType: double
+		formatString: #,##0
+		lineageTag: e7e4ff22-a9c3-59fd-9323-e7dd3f14cb56
+		summarizeBy: none
+		sourceColumn: cost_street_ngn
+
+		annotation SummarizationSetBy = User
+
+	column cost_budget_ngn
+		dataType: double
+		formatString: #,##0
+		lineageTag: 9d344653-8125-51af-b328-db268d801165
+		summarizeBy: none
+		sourceColumn: cost_budget_ngn
+
+		annotation SummarizationSetBy = User
+
+	column over_budget_ngn
+		dataType: double
+		formatString: #,##0
+		lineageTag: 9d515208-f245-5de0-8f29-f7e114cd112d
+		summarizeBy: none
+		sourceColumn: over_budget_ngn
+
+		annotation SummarizationSetBy = User
+
+	column cost_adverse_ngn
+		dataType: double
+		formatString: #,##0
+		lineageTag: efcdcd6d-7d5a-5b94-a7e3-41aa3ce19f56
+		summarizeBy: none
+		sourceColumn: cost_adverse_ngn
+
+		annotation SummarizationSetBy = User
+
+	column extra_if_adverse_ngn
+		dataType: double
+		formatString: #,##0
+		lineageTag: 4b62a0e2-adbc-5e1d-bd7b-c5d8b49dd121
+		summarizeBy: none
+		sourceColumn: extra_if_adverse_ngn
+
+		annotation SummarizationSetBy = User
+
+	column notes
+		dataType: string
+		lineageTag: 771ca0c2-0120-545b-81f3-29f9254ccfd8
+		summarizeBy: none
+		sourceColumn: notes
+
+		annotation SummarizationSetBy = User
+
+	column amount_bought
+		dataType: double
+		formatString: #,##0
+		lineageTag: 4e085e2b-6ec2-59c3-8323-928f8a3e4dca
+		summarizeBy: none
+		sourceColumn: amount_bought
+
+		annotation SummarizationSetBy = User
+
+	column amount_on_bid
+		dataType: double
+		formatString: #,##0
+		lineageTag: 1a4119ed-da15-55aa-a678-3c67e540adb7
+		summarizeBy: none
+		sourceColumn: amount_on_bid
+
+		annotation SummarizationSetBy = User
+
+	column amount_to_bid
+		dataType: double
+		formatString: #,##0
+		lineageTag: 57712835-4dc0-58f8-9e5f-3dd274730614
+		summarizeBy: none
+		sourceColumn: amount_to_bid
+
+		annotation SummarizationSetBy = User
+
+	column avg_rate_paid
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b60293e3-f003-53a4-934b-2930bdfacbeb
+		summarizeBy: none
+		sourceColumn: avg_rate_paid
+
+		annotation SummarizationSetBy = User
+
+	column usual_margin
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: d6ac2f30-8568-5ba5-9470-d65592b5e2d4
+		summarizeBy: none
+		sourceColumn: usual_margin
+
+		annotation SummarizationSetBy = User
+
+	column cost_bank_ngn
+		dataType: double
+		formatString: #,##0
+		lineageTag: f5c81a5f-5f83-5eff-9116-bcb5eb224454
+		summarizeBy: none
+		sourceColumn: cost_bank_ngn
+
+		annotation SummarizationSetBy = User
+
+	partition 'FX Payables' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    Nav = Source{[Schema="gold",Item="v_fx_payable"]}[Data]
+				in
+				    Nav
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,68 @@
+table Alerts
+	lineageTag: 11768262-967c-577a-bea9-bb9aed596fd6
+
+	column alert_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 26ad7270-51fa-5d31-a601-acd3c5d8b915
+		summarizeBy: none
+		sourceColumn: alert_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column severity
+		dataType: string
+		lineageTag: 96df71b9-2943-53a6-959d-1909311ad66b
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = User
+
+	column alert_code
+		dataType: string
+		lineageTag: 0f6d4a06-8f98-50cb-a0a7-0ba48e863970
+		summarizeBy: none
+		sourceColumn: alert_code
+
+		annotation SummarizationSetBy = User
+
+	column title
+		dataType: string
+		lineageTag: 9d94a2d2-cbe0-53dc-b0c7-477cbe252b83
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = User
+
+	column detail
+		dataType: string
+		lineageTag: 17555348-b504-58e6-b20c-9b2e44c7cb9f
+		summarizeBy: none
+		sourceColumn: detail
+
+		annotation SummarizationSetBy = User
+
+	column created_wat
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: cba6f6bd-ab5c-5446-b0ca-6a17ecf1088f
+		summarizeBy: none
+		sourceColumn: created_wat
+
+		annotation SummarizationSetBy = User
+
+	partition Alerts = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    Nav = Source{[Schema="gold",Item="v_alert"]}[Data]
+				in
+				    Nav
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

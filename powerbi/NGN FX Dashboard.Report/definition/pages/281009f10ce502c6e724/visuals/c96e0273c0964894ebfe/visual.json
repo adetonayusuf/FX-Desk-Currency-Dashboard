@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "c96e0273c0964894ebfe",
+  "position": {
+    "x": 24,
+    "y": 1456,
+    "z": 12000,
+    "height": 60,
+    "width": 1872,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Street rates are indicative quotes from Aboki Forex and your own dealers, not bank rates. The CBN does not publish CAD: it is worked out from the dollar rate and the ECB USD/CAD rate. The shaded area is where 9 in 10 moves of the past year would end. It is not a forecast.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#566470"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

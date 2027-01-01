@@ -1,0 +1,477 @@
+// NGN FX - measures (fallback if TMDL view is not available).
+// 1) Create an empty table named _Measures (Home > Enter data > name it _Measures > Load).
+// 2) Paste this into DAX query view, click Run, then 'Update model with changes'.
+// 3) Set format strings by hand (see measures.tmdl for the intended formats).
+
+DEFINE
+
+    // ===== 0 Summary =====
+    MEASURE '_Measures'[As At Date] = MAX ( 'Date'[date_key] )
+    MEASURE '_Measures'[CBN Rate Date (As At)] =
+        VAR _d = [As At Date]
+        RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+    MEASURE '_Measures'[CBN Buying (As At)] =
+        VAR _d = [As At Date]
+        RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_buying] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+    MEASURE '_Measures'[CBN Central (As At)] =
+        VAR _d = [As At Date]
+        RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_central] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+    MEASURE '_Measures'[CBN Selling (As At)] =
+        VAR _d = [As At Date]
+        RETURN CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _d )
+    MEASURE '_Measures'[Rate Basis] =
+        SWITCH (
+            SELECTEDVALUE ( 'CCY Daily'[is_derived] ),
+            TRUE (), "Derived: CBN USD / ECB USD-CAD",
+            FALSE (), "CBN published"
+        )
+    MEASURE '_Measures'[Parallel Quote Date (As At)] =
+        VAR _d = [As At Date]
+        VAR _pd =
+            CALCULATE (
+                MAX ( 'CCY Daily'[rate_date] ),
+                REMOVEFILTERS ( 'Date' ),
+                'CCY Daily'[rate_date] <= _d,
+                NOT ISBLANK ( 'CCY Daily'[par_sell_min] )
+            )
+        RETURN IF ( NOT ISBLANK ( _pd ) && _d - _pd <= 7, _pd )
+    MEASURE '_Measures'[Lowest Parallel Sell (As At)] =
+        VAR _pd = [Parallel Quote Date (As At)]
+        RETURN
+            IF (
+                NOT ISBLANK ( _pd ),
+                CALCULATE ( MIN ( 'CCY Daily'[par_sell_min] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _pd )
+            )
+    MEASURE '_Measures'[Lowest Parallel Source (As At)] =
+        VAR _pd = [Parallel Quote Date (As At)]
+        RETURN
+            IF (
+                ISBLANK ( _pd ),
+                "No quote in last 7 days",
+                CALCULATE ( SELECTEDVALUE ( 'CCY Daily'[par_sell_min_source], "Several" ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _pd )
+            )
+    MEASURE '_Measures'[Best Parallel Buy (As At)] =
+        VAR _pd = [Parallel Quote Date (As At)]
+        RETURN
+            IF (
+                NOT ISBLANK ( _pd ),
+                CALCULATE ( MAX ( 'CCY Daily'[par_buy_max] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _pd )
+            )
+    MEASURE '_Measures'[Parallel Premium vs CBN % (As At)] =
+        VAR _p = [Lowest Parallel Sell (As At)]
+        VAR _c = [CBN Selling (As At)]
+        RETURN IF ( NOT ISBLANK ( _p ), DIVIDE ( _p - _c, _c ) )
+    MEASURE '_Measures'[Verto Sell (As At)] =
+        VAR _d = [As At Date]
+        VAR _vd =
+            CALCULATE (
+                MAX ( 'CCY Daily'[rate_date] ),
+                REMOVEFILTERS ( 'Date' ),
+                'CCY Daily'[rate_date] <= _d,
+                NOT ISBLANK ( 'CCY Daily'[verto_sell] )
+            )
+        RETURN
+            IF (
+                NOT ISBLANK ( _vd ) && _d - _vd <= 7,
+                CALCULATE ( MAX ( 'CCY Daily'[verto_sell] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[rate_date] = _vd )
+            )
+    MEASURE '_Measures'[Verto Premium vs CBN % (As At)] =
+        VAR _v = [Verto Sell (As At)]
+        VAR _c = [CBN Selling (As At)]
+        RETURN IF ( NOT ISBLANK ( _v ), DIVIDE ( _v - _c, _c ) )
+
+    // ===== 1 Official rate (NFEM) =====
+    MEASURE '_Measures'[NFEM Rate Date] = MAX ( NFEM[rate_date] )
+    MEASURE '_Measures'[NFEM Rate] = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) )
+    MEASURE '_Measures'[NFEM Rate (Display)] = FORMAT ( [NFEM Rate], "#,##0.00" )
+    MEASURE '_Measures'[NFEM Closing Rate] = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[closing_rate] ) )
+    MEASURE '_Measures'[NFEM Previous Rate] =
+        VAR _d = [NFEM Rate Date]
+        RETURN
+            CALCULATE (
+                LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+                REMOVEFILTERS ( 'Date' ),
+                NFEM[rate_date] < _d
+            )
+    MEASURE '_Measures'[NFEM Change (NGN)] = IF ( NOT ISBLANK ( [NFEM Previous Rate] ), [NFEM Rate] - [NFEM Previous Rate] )
+    MEASURE '_Measures'[NFEM Change %] = DIVIDE ( [NFEM Change (NGN)], [NFEM Previous Rate] )
+    MEASURE '_Measures'[Naira Change %] = IF ( NOT ISBLANK ( [NFEM Previous Rate] ), DIVIDE ( [NFEM Previous Rate], [NFEM Rate] ) - 1 )
+    MEASURE '_Measures'[Naira Direction] =
+        VAR _c = [Naira Change %]
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( _c ), BLANK (),
+                _c > 0, UNICHAR ( 9650 ) & " Stronger",
+                _c < 0, UNICHAR ( 9660 ) & " Weaker",
+                "No change"
+            )
+    MEASURE '_Measures'[Naira Change Colour] =
+        VAR _c = [Naira Change %]
+        RETURN IF ( _c > 0, "#0aac23", IF ( _c < 0, "#dc3c3d", "#666666" ) )
+
+    // ===== 2 Period changes =====
+    MEASURE '_Measures'[NFEM Rate Prior Week End] =
+        VAR _d = [NFEM Rate Date]
+        VAR _start = _d - WEEKDAY ( _d, 2 ) + 1
+        RETURN
+            CALCULATE (
+                LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+                REMOVEFILTERS ( 'Date' ),
+                NFEM[rate_date] < _start
+            )
+    MEASURE '_Measures'[NFEM Rate Prior Month End] =
+        VAR _d = [NFEM Rate Date]
+        VAR _start = DATE ( YEAR ( _d ), MONTH ( _d ), 1 )
+        RETURN
+            CALCULATE (
+                LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+                REMOVEFILTERS ( 'Date' ),
+                NFEM[rate_date] < _start
+            )
+    MEASURE '_Measures'[NFEM Rate Prior Year End] =
+        VAR _d = [NFEM Rate Date]
+        VAR _start = DATE ( YEAR ( _d ), 1, 1 )
+        RETURN
+            CALCULATE (
+                LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[nfem_rate] ) ),
+                REMOVEFILTERS ( 'Date' ),
+                NFEM[rate_date] < _start
+            )
+    MEASURE '_Measures'[NFEM WTD %] = DIVIDE ( [NFEM Rate] - [NFEM Rate Prior Week End], [NFEM Rate Prior Week End] )
+    MEASURE '_Measures'[NFEM MTD %] = DIVIDE ( [NFEM Rate] - [NFEM Rate Prior Month End], [NFEM Rate Prior Month End] )
+    MEASURE '_Measures'[NFEM YTD %] = DIVIDE ( [NFEM Rate] - [NFEM Rate Prior Year End], [NFEM Rate Prior Year End] )
+    MEASURE '_Measures'[Naira WTD %] = IF ( NOT ISBLANK ( [NFEM Rate Prior Week End] ), DIVIDE ( [NFEM Rate Prior Week End], [NFEM Rate] ) - 1 )
+    MEASURE '_Measures'[Naira MTD %] = IF ( NOT ISBLANK ( [NFEM Rate Prior Month End] ), DIVIDE ( [NFEM Rate Prior Month End], [NFEM Rate] ) - 1 )
+    MEASURE '_Measures'[Naira YTD %] = IF ( NOT ISBLANK ( [NFEM Rate Prior Year End] ), DIVIDE ( [NFEM Rate Prior Year End], [NFEM Rate] ) - 1 )
+    MEASURE '_Measures'[Naira YTD Colour] =
+        VAR _c = [Naira YTD %]
+        RETURN IF ( _c > 0, "#0aac23", IF ( _c < 0, "#dc3c3d", "#666666" ) )
+
+    // ===== 3 Range and volatility =====
+    MEASURE '_Measures'[Period High] = MAX ( NFEM[highest_rate] )
+    MEASURE '_Measures'[Period Low] = MIN ( NFEM[lowest_rate] )
+    MEASURE '_Measures'[Period Average NFEM] = AVERAGE ( NFEM[nfem_rate] )
+    MEASURE '_Measures'[Period High (Display)] = FORMAT ( [Period High], "#,##0.00" )
+    MEASURE '_Measures'[Period Low (Display)] = FORMAT ( [Period Low], "#,##0.00" )
+    MEASURE '_Measures'[Period Average (Display)] = FORMAT ( [Period Average NFEM], "#,##0.00" )
+    MEASURE '_Measures'[Trading Days] = COUNTROWS ( NFEM )
+    MEASURE '_Measures'[Days Moved Over 1%] = COALESCE ( COUNTROWS ( FILTER ( NFEM, ABS ( NFEM[dod_change_pct] ) > 0.01 ) ), 0 )
+    MEASURE '_Measures'[NFEM 7D Avg] = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[ma_7td] ) )
+    MEASURE '_Measures'[NFEM 30D Avg] = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[ma_30td] ) )
+    MEASURE '_Measures'[NFEM 90D Avg] = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[ma_90td] ) )
+    MEASURE '_Measures'[NFEM vs 30D Avg %] = DIVIDE ( [NFEM Rate] - [NFEM 30D Avg], [NFEM 30D Avg] )
+    MEASURE '_Measures'[Volatility 30D Annualised] =
+        VAR _d = [NFEM Rate Date]
+        VAR _window =
+            TOPN (
+                30,
+                FILTER (
+                    ALL ( NFEM[rate_date], NFEM[log_return] ),
+                    NFEM[rate_date] <= _d && NOT ISBLANK ( NFEM[log_return] )
+                ),
+                NFEM[rate_date], DESC
+            )
+        RETURN
+            IF ( COUNTROWS ( _window ) >= 10, STDEVX.S ( _window, NFEM[log_return] ) * SQRT ( 252 ) )
+    MEASURE '_Measures'[Intraday Range (NGN)] = LASTNONBLANKVALUE ( NFEM[rate_date], MAX ( NFEM[intraday_range_ngn] ) )
+
+    // ===== 4 Turnover =====
+    MEASURE '_Measures'[Turnover Latest (USD)] = CALCULATE ( LASTNONBLANKVALUE ( NFEM[rate_date], SUM ( NFEM[nfem_total_turnover_usd] ) ), NFEM[nfem_total_turnover_usd] > 0 )
+    MEASURE '_Measures'[Turnover Latest (Display)] = IF ( NOT ISBLANK ( [Turnover Latest (USD)] ), "$" & FORMAT ( [Turnover Latest (USD)] / 1000000, "#,##0.0" ) & "m" )
+    MEASURE '_Measures'[Turnover Date] = CALCULATE ( MAX ( NFEM[rate_date] ), NFEM[nfem_total_turnover_usd] > 0 )
+    MEASURE '_Measures'[Turnover Total (USD)] = SUM ( NFEM[nfem_total_turnover_usd] )
+    MEASURE '_Measures'[Avg Daily Turnover (USD)] = AVERAGE ( NFEM[nfem_total_turnover_usd] )
+    MEASURE '_Measures'[Turnover vs 30D Avg %] =
+        VAR _td = [Turnover Date]
+        VAR _avg = CALCULATE ( MAX ( NFEM[avg_turnover_30td_usd] ), NFEM[rate_date] = _td )
+        RETURN DIVIDE ( [Turnover Latest (USD)] - _avg, _avg )
+    MEASURE '_Measures'[Deals Latest] = CALCULATE ( LASTNONBLANKVALUE ( NFEM[rate_date], SUM ( NFEM[no_of_deals] ) ), NFEM[no_of_deals] > 0 )
+
+    // ===== 5 As at date =====
+    MEASURE '_Measures'[NFEM Rate As At] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[nfem_rate_cf] ) )
+    MEASURE '_Measures'[NFEM Rate Date Used] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[nfem_rate_date_used] ) )
+
+    // ===== 6 Parallel and Verto =====
+    MEASURE '_Measures'[Parallel Sell (Median)] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_sell_median] ) )
+    MEASURE '_Measures'[Parallel Buy (Median)] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_buy_median] ) )
+    MEASURE '_Measures'[Parallel Premium (NGN)] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_premium_ngn] ) )
+    MEASURE '_Measures'[Parallel Premium %] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[parallel_premium_pct] ) )
+    MEASURE '_Measures'[Parallel Sources] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[n_sell_sources] ) )
+    MEASURE '_Measures'[Parallel Confidence] =
+        VAR _d =
+            CALCULATE ( MAX ( 'FX Daily'[rate_date] ), NOT ISBLANK ( 'FX Daily'[parallel_sell_median] ) )
+        RETURN
+            CALCULATE ( SELECTEDVALUE ( 'FX Daily'[parallel_confidence] ), 'FX Daily'[rate_date] = _d )
+    MEASURE '_Measures'[Verto Sell] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[verto_sell] ) )
+    MEASURE '_Measures'[Verto Premium %] = LASTNONBLANKVALUE ( 'FX Daily'[rate_date], MAX ( 'FX Daily'[verto_premium_pct] ) )
+
+    // ===== 7 Other currencies (CBN) =====
+    MEASURE '_Measures'[CBN Central Rate] = LASTNONBLANKVALUE ( 'CBN Rates'[rate_date], AVERAGE ( 'CBN Rates'[central_rate] ) )
+    MEASURE '_Measures'[CBN Buying Rate] = LASTNONBLANKVALUE ( 'CBN Rates'[rate_date], AVERAGE ( 'CBN Rates'[buying_rate] ) )
+    MEASURE '_Measures'[CBN Selling Rate] = LASTNONBLANKVALUE ( 'CBN Rates'[rate_date], AVERAGE ( 'CBN Rates'[selling_rate] ) )
+    MEASURE '_Measures'[CBN Start Rate] =
+        VAR _minDate = CALCULATE ( MIN ( 'Date'[date_key] ), ALLSELECTED ( 'Date' ) )
+        VAR _first =
+            CALCULATE (
+                MIN ( 'CBN Rates'[rate_date] ),
+                REMOVEFILTERS ( 'Date' ),
+                'CBN Rates'[rate_date] >= _minDate
+            )
+        RETURN
+            CALCULATE (
+                AVERAGE ( 'CBN Rates'[central_rate] ),
+                REMOVEFILTERS ( 'Date' ),
+                'CBN Rates'[rate_date] = _first
+            )
+    MEASURE '_Measures'[CBN Change % (Period)] = DIVIDE ( [CBN Central Rate] - [CBN Start Rate], [CBN Start Rate] )
+    MEASURE '_Measures'[Naira vs Currency % (Period)] = IF ( NOT ISBLANK ( [CBN Start Rate] ), DIVIDE ( [CBN Start Rate], [CBN Central Rate] ) - 1 )
+    MEASURE '_Measures'[CBN Rebased Index] = IF ( NOT ISBLANK ( [CBN Start Rate] ), DIVIDE ( [CBN Central Rate], [CBN Start Rate] ) * 100 )
+
+    // ===== 8 Bank bids =====
+    MEASURE '_Measures'[USD Requested] = SUM ( Bids[amount_requested] )
+    MEASURE '_Measures'[USD Allocated] = SUM ( Bids[amount_allocated] )
+    MEASURE '_Measures'[Fill Rate] = DIVIDE ( [USD Allocated], [USD Requested] )
+    MEASURE '_Measures'[Avg Executed Rate] = DIVIDE ( SUM ( Bids[naira_cost] ), SUM ( Bids[amount_allocated] ) )
+    MEASURE '_Measures'[Margin Cost (NGN)] = SUM ( Bids[margin_cost_ngn] )
+    MEASURE '_Measures'[Avg Margin vs NFEM (NGN)] = DIVIDE ( [Margin Cost (NGN)], CALCULATE ( SUM ( Bids[amount_allocated] ), NOT ISBLANK ( Bids[margin_cost_ngn] ) ) )
+    MEASURE '_Measures'[Avg Days to Settle] = AVERAGE ( Bids[days_to_settle] )
+    MEASURE '_Measures'[Open Exposure (USD)] = CALCULATE ( SUM ( Bids[amount_unallocated] ), Bids[status] IN { "pending", "partial" } )
+    MEASURE '_Measures'[Open Exposure (NGN)] = SUM ( Bids[open_exposure_ngn_at_latest_nfem] )
+    MEASURE '_Measures'[Pending Bids] = COALESCE ( CALCULATE ( COUNTROWS ( Bids ), Bids[status] = "pending" ), 0 )
+    MEASURE '_Measures'[Overdue Bids] = COALESCE ( CALCULATE ( COUNTROWS ( Bids ), Bids[pending_alert] = TRUE () ), 0 )
+    MEASURE '_Measures'[Exposure Impact per NGN 10 Move] = [Open Exposure (USD)] * 10
+
+    // ===== 11 Payables and risk =====
+    MEASURE '_Measures'[Open Payables] = COALESCE ( COUNTROWS ( 'FX Payables' ), 0 )
+    MEASURE '_Measures'[Payables Cost (Display)] =
+        VAR _v = SUM ( 'FX Payables'[cost_official_ngn] )
+        RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0;-#,##0.0" ) & "m" )
+    MEASURE '_Measures'[Payables Over Budget (Display)] =
+        VAR _v = SUM ( 'FX Payables'[over_budget_ngn] )
+        RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0;-#,##0.0" ) & "m" )
+    MEASURE '_Measures'[Payables Extra in Bad Case (Display)] =
+        VAR _v = SUM ( 'FX Payables'[extra_if_adverse_ngn] )
+        RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0;-#,##0.0" ) & "m" )
+    MEASURE '_Measures'[Still to Bid (Display)] =
+        VAR _t = FILTER ( ADDCOLUMNS ( VALUES ( 'FX Payables'[currency] ), "@a", CALCULATE ( SUM ( 'FX Payables'[amount_to_bid] ) ) ), [@a] > 0 )
+        RETURN
+            IF ( COUNTROWS ( 'FX Payables' ) = 0, "No invoices",
+                IF ( COUNTROWS ( _t ) = 0, "Nothing",
+                    CONCATENATEX ( _t, 'FX Payables'[currency] & " " & FORMAT ( [@a], "#,##0" ), ", ", [@a], DESC ) ) )
+    MEASURE '_Measures'[Bought (Display)] =
+        VAR _t = FILTER ( ADDCOLUMNS ( VALUES ( 'FX Payables'[currency] ), "@a", CALCULATE ( SUM ( 'FX Payables'[amount_bought] ) ) ), [@a] > 0 )
+        RETURN
+            IF ( COUNTROWS ( 'FX Payables' ) = 0, "No invoices",
+                IF ( COUNTROWS ( _t ) = 0, "Nothing",
+                    CONCATENATEX ( _t, 'FX Payables'[currency] & " " & FORMAT ( [@a], "#,##0" ), ", ", [@a], DESC ) ) )
+    MEASURE '_Measures'[On Bid (Display)] =
+        VAR _t = FILTER ( ADDCOLUMNS ( VALUES ( 'FX Payables'[currency] ), "@a", CALCULATE ( SUM ( 'FX Payables'[amount_on_bid] ) ) ), [@a] > 0 )
+        RETURN
+            IF ( COUNTROWS ( 'FX Payables' ) = 0, "No invoices",
+                IF ( COUNTROWS ( _t ) = 0, "Nothing",
+                    CONCATENATEX ( _t, 'FX Payables'[currency] & " " & FORMAT ( [@a], "#,##0" ), ", ", [@a], DESC ) ) )
+    MEASURE '_Measures'[Bank Cost of What Is Left (Display)] =
+        VAR _v = SUM ( 'FX Payables'[cost_bank_ngn] )
+        RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0" ) & "m", "-" )
+    MEASURE '_Measures'[Against Budget (Display)] =
+        VAR _v = SUM ( 'FX Payables'[over_budget_ngn] )
+        RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( ABS ( _v ) / 1000000, "#,##0.0" ) & IF ( _v > 0, "m over", "m under" ), "-" )
+    MEASURE '_Measures'[Extra at 1-in-20 High (Display)] =
+        VAR _v = SUM ( 'FX Payables'[extra_if_adverse_ngn] )
+        RETURN IF ( NOT ISBLANK ( _v ), FORMAT ( _v / 1000000, "#,##0.0" ) & "m", "-" )
+
+    // ===== 0 Summary =====
+    MEASURE '_Measures'[Street Dollar (Display)] =
+        VAR _s = CALCULATE ( [Lowest Parallel Sell (As At)], 'CCY Daily'[iso_code] = "USD" )
+        RETURN IF ( ISBLANK ( _s ), "No quote", FORMAT ( _s, "#,##0.00" ) )
+    MEASURE '_Measures'[Street Gap, Dollar] = CALCULATE ( [Parallel Premium vs CBN % (As At)], 'CCY Daily'[iso_code] = "USD" )
+
+    // ===== 11 Payables and risk =====
+    MEASURE '_Measures'[Next Payable Due] = MIN ( 'FX Payables'[due_date] )
+    MEASURE '_Measures'[USD Range 1 Month (Display)] =
+        VAR _lo = CALCULATE ( MAX ( 'FX Range'[range_low] ), 'FX Range'[iso_code] = "USD", 'FX Range'[horizon_days] = 20 )
+        VAR _hi = CALCULATE ( MAX ( 'FX Range'[range_high] ), 'FX Range'[iso_code] = "USD", 'FX Range'[horizon_days] = 20 )
+        RETURN IF ( NOT ISBLANK ( _lo ), FORMAT ( _lo, "#,##0" ) & " to " & FORMAT ( _hi, "#,##0" ) )
+    MEASURE '_Measures'[Alerts Today] = COALESCE ( CALCULATE ( COUNTROWS ( Alerts ), Alerts[alert_date] = TODAY (), Alerts[severity] <> "info" ), 0 )
+
+    // ===== 0 Summary =====
+    MEASURE '_Measures'[Headline] =
+        VAR _d = [As At Date]
+        VAR _rd = CALCULATE ( MAX ( NFEM[rate_date] ), REMOVEFILTERS ( 'Date' ), NFEM[rate_date] <= _d )
+        VAR _r = CALCULATE ( MAX ( NFEM[nfem_rate] ), REMOVEFILTERS ( 'Date' ), NFEM[rate_date] = _rd )
+        VAR _p = CALCULATE ( MAX ( NFEM[prev_rate] ), REMOVEFILTERS ( 'Date' ), NFEM[rate_date] = _rd )
+        VAR _chg = DIVIDE ( _p, _r ) - 1
+        VAR _sd = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[iso_code] = "USD",
+            'CCY Daily'[rate_date] <= _d, 'CCY Daily'[rate_date] >= _d - 7, NOT ISBLANK ( 'CCY Daily'[par_sell_min] ) )
+        VAR _s = CALCULATE ( MAX ( 'CCY Daily'[par_sell_min] ), REMOVEFILTERS ( 'Date' ), 'CCY Daily'[iso_code] = "USD", 'CCY Daily'[rate_date] = _sd )
+        RETURN
+            "Official dollar " & FORMAT ( _r, "#,##0.00" ) & " on " & FORMAT ( _rd, "d mmm" ) & ", naira "
+                & IF ( ABS ( _chg ) < 0.00005, "unchanged", FORMAT ( ABS ( _chg ), "0.00%" ) & IF ( _chg > 0, " stronger", " weaker" ) ) & " on the day."
+                & IF ( NOT ISBLANK ( _s ), " Street dollar " & FORMAT ( _s, "#,##0" ) & ", "
+                    & FORMAT ( ABS ( DIVIDE ( _s, _r ) - 1 ), "0.0%" ) & IF ( _s >= _r, " above", " below" ) & " official." )
+
+    // ===== 10 Weekly =====
+    MEASURE '_Measures'[Week Close (Official)] = AVERAGE ( 'CCY Weekly'[cbn_close_sell] )
+    MEASURE '_Measures'[Week Low (Street)] = AVERAGE ( 'CCY Weekly'[par_low_sell] )
+
+    // ===== 7 Other currencies (CBN) =====
+    MEASURE '_Measures'[Official Central] = [CBN Central Rate]
+    MEASURE '_Measures'[Official Buying] = [CBN Buying Rate]
+    MEASURE '_Measures'[Official Selling] = [CBN Selling Rate]
+
+    // ===== 11 Payables and risk =====
+    MEASURE '_Measures'[Next Invoice (Display)] =
+        VAR _d = CALCULATE ( MIN ( 'FX Payables'[due_date] ), 'FX Payables'[amount_open] > 0 )
+        RETURN IF ( ISBLANK ( _d ), "None", FORMAT ( _d, "d mmm yyyy" ) )
+
+    // ===== 12 Summary page =====
+    MEASURE '_Measures'[Official Rate (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+        VAR _v = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+        RETURN UNICHAR ( 8358 ) & FORMAT ( _v, IF ( _c = "XOF", "#,##0.0000", "#,##0.00" ) )
+    MEASURE '_Measures'[Official Label (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        RETURN "Official " & _c & ", " & FORMAT ( CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c ), "ddd d mmm" )
+    MEASURE '_Measures'[Naira Day (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+        VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+        VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d - 1 )
+        RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+    MEASURE '_Measures'[Naira Day Colour] = IF ( ABS ( [Naira Day (Selected)] ) < 0.01, "#14202B", IF ( [Naira Day (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+    MEASURE '_Measures'[Naira Week (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+        VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+        VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = ( _d - WEEKDAY ( _d, 2 ) + 1 ) - 1 )
+        RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+    MEASURE '_Measures'[Naira Week Colour] = IF ( ABS ( [Naira Week (Selected)] ) < 0.01, "#14202B", IF ( [Naira Week (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+    MEASURE '_Measures'[Naira Month (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+        VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+        VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = DATE ( YEAR ( _d ), MONTH ( _d ), 1 ) - 1 )
+        RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+    MEASURE '_Measures'[Naira Month Colour] = IF ( ABS ( [Naira Month (Selected)] ) < 0.01, "#14202B", IF ( [Naira Month (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+    MEASURE '_Measures'[Naira Year (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+        VAR _now = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+        VAR _was = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = DATE ( YEAR ( _d ), 1, 1 ) - 1 )
+        RETURN IF ( NOT ISBLANK ( _was ), DIVIDE ( _was, _now ) - 1 )
+    MEASURE '_Measures'[Naira Year Colour] = IF ( ABS ( [Naira Year (Selected)] ) < 0.01, "#14202B", IF ( [Naira Year (Selected)] > 0, "#0B7A3E", "#B3261E" ) )
+    MEASURE '_Measures'[Street Rate (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _last = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c, NOT ISBLANK ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[rate_date] >= _last - 7 )
+        VAR _s = CALCULATE ( MIN ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+        RETURN IF ( ISBLANK ( _d ), "No quote", UNICHAR ( 8358 ) & FORMAT ( _s, IF ( _c = "XOF", "#,##0.0000", "#,##0.00" ) ) )
+    MEASURE '_Measures'[Street Gap (Selected)] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _last = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[rate_date] ), 'CCY Daily'[iso_code] = _c, NOT ISBLANK ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[rate_date] >= _last - 7 )
+        VAR _s = CALCULATE ( MIN ( 'CCY Daily'[par_sell_min] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d )
+        VAR _o = CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _last )
+        RETURN IF ( NOT ISBLANK ( _d ), DIVIDE ( _s, _o ) - 1 )
+    MEASURE '_Measures'[Summary Sentence] =
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), REMOVEFILTERS ( 'Currency' ), 'CCY Daily'[iso_code] = "USD" )
+        VAR _day = CALCULATE ( [Naira Day (Selected)], REMOVEFILTERS ( 'Currency' ), 'Currency'[iso_code] = "USD" )
+        VAR _mon = CALCULATE ( [Naira Month (Selected)], REMOVEFILTERS ( 'Currency' ), 'Currency'[iso_code] = "USD" )
+        VAR _gap = CALCULATE ( [Street Gap (Selected)], REMOVEFILTERS ( 'Currency' ), 'Currency'[iso_code] = "USD" )
+        VAR _need = [Still to Bid (Display)]
+        RETURN
+            "The naira was " & IF ( ABS ( _day ) < 0.00005, "unchanged", FORMAT ( ABS ( _day ), "0.00%" ) & IF ( _day > 0, " stronger", " weaker" ) )
+                & " against the dollar on " & FORMAT ( _d, "dddd d mmmm" )
+                & IF ( ISBLANK ( _mon ), "", " and is " & IF ( ABS ( _mon ) < 0.00005, "unchanged", FORMAT ( ABS ( _mon ), "0.00%" ) & IF ( _mon > 0, " stronger", " weaker" ) ) & " for the month" ) & "."
+                & IF ( ISBLANK ( _gap ), "", " A street dollar costs " & FORMAT ( ABS ( _gap ), "0.0%" ) & IF ( _gap >= 0, " more", " less" ) & " than the official rate." )
+                & IF ( _need IN { "No invoices", "Nothing" }, "", " You still need to bid for " & _need & "." )
+    MEASURE '_Measures'[Needs Attention] =
+        VAR _t = FILTER ( Alerts, Alerts[alert_date] = MAX ( 'CCY Daily'[rate_date] ) && Alerts[severity] <> "info" )
+        RETURN
+            IF ( COUNTROWS ( _t ) = 0, "Nothing needs attention today.",
+                CONCATENATEX ( TOPN ( 4, _t, Alerts[severity], ASC ), Alerts[title], UNICHAR ( 10 ), Alerts[severity], ASC ) )
+    MEASURE '_Measures'[Chart Official] = MAX ( Outlook[official] )
+    MEASURE '_Measures'[Chart Street] = MAX ( Outlook[street] )
+    MEASURE '_Measures'[Chart Range Low] = MIN ( Outlook[range_low] )
+    MEASURE '_Measures'[Chart Range High] = MAX ( Outlook[range_high] )
+    MEASURE '_Measures'[Chart Range Middle] = DIVIDE ( [Chart Range Low] + [Chart Range High], 2 )
+    MEASURE '_Measures'[Chart Bids] = MAX ( Outlook[bid_rate] )
+    MEASURE '_Measures'[Chart Invoices Due] =
+        VAR _c = SELECTEDVALUE ( 'Currency'[iso_code], "USD" )
+        VAR _d = CALCULATE ( MAX ( 'CCY Daily'[cbn_rate_date] ), 'CCY Daily'[iso_code] = _c )
+        RETURN IF ( SUM ( Outlook[due_amount] ) > 0, CALCULATE ( MAX ( 'CCY Daily'[cbn_selling] ), 'CCY Daily'[iso_code] = _c, 'CCY Daily'[rate_date] = _d ) )
+    MEASURE '_Measures'[Amount Due] = SUM ( Outlook[due_amount] )
+
+    // ===== 10 Weekly =====
+    MEASURE '_Measures'[Latest Week Start] = MAX ( 'NFEM Weekly'[week_start] )
+    MEASURE '_Measures'[Latest Week] =
+        VAR _w = [Latest Week Start]
+        VAR _e = _w + 4
+        RETURN
+            IF (
+                NOT ISBLANK ( _w ),
+                IF (
+                    MONTH ( _w ) = MONTH ( _e ),
+                    FORMAT ( _w, "d" ) & "-" & FORMAT ( _e, "d mmm" ),
+                    FORMAT ( _w, "d mmm" ) & "-" & FORMAT ( _e, "d mmm" )
+                )
+            )
+    MEASURE '_Measures'[Week Close (Display)] =
+        VAR _w = [Latest Week Start]
+        RETURN FORMAT ( CALCULATE ( MAX ( 'NFEM Weekly'[close_rate] ), 'NFEM Weekly'[week_start] = _w ), "#,##0.00" )
+    MEASURE '_Measures'[Naira Week Change %] =
+        VAR _w = [Latest Week Start]
+        RETURN CALCULATE ( MAX ( 'NFEM Weekly'[naira_wow_pct] ), 'NFEM Weekly'[week_start] = _w )
+    MEASURE '_Measures'[Week Turnover (Display)] =
+        VAR _w = [Latest Week Start]
+        VAR _t = CALCULATE ( MAX ( 'NFEM Weekly'[turnover_usd] ), 'NFEM Weekly'[week_start] = _w )
+        RETURN IF ( NOT ISBLANK ( _t ), "$" & FORMAT ( _t / 1000000, "#,##0.0" ) & "m" )
+    MEASURE '_Measures'[Week Range (Display)] =
+        VAR _w = [Latest Week Start]
+        VAR _lo = CALCULATE ( MAX ( 'NFEM Weekly'[low_rate] ), 'NFEM Weekly'[week_start] = _w )
+        VAR _hi = CALCULATE ( MAX ( 'NFEM Weekly'[high_rate] ), 'NFEM Weekly'[week_start] = _w )
+        RETURN IF ( NOT ISBLANK ( _lo ), FORMAT ( _lo, "#,##0.00" ) & " - " & FORMAT ( _hi, "#,##0.00" ) )
+    MEASURE '_Measures'[Week High (Display)] =
+        VAR _w = [Latest Week Start]
+        RETURN FORMAT ( CALCULATE ( MAX ( 'NFEM Weekly'[high_rate] ), 'NFEM Weekly'[week_start] = _w ), "#,##0.00" )
+    MEASURE '_Measures'[Week Low (Display)] =
+        VAR _w = [Latest Week Start]
+        RETURN FORMAT ( CALCULATE ( MAX ( 'NFEM Weekly'[low_rate] ), 'NFEM Weekly'[week_start] = _w ), "#,##0.00" )
+
+    // ===== 9 Data health =====
+    MEASURE '_Measures'[Latest CBN Rate Date] = CALCULATE ( MAX ( NFEM[rate_date] ), REMOVEFILTERS ( NFEM ), REMOVEFILTERS ( 'Date' ) )
+    MEASURE '_Measures'[Business Days Behind] =
+        VAR _latest = [Latest CBN Rate Date]
+        RETURN
+            COALESCE (
+                CALCULATE (
+                    COUNTROWS ( 'Date' ),
+                    REMOVEFILTERS ( 'Date' ),
+                    'Date'[date_key] > _latest,
+                    'Date'[date_key] < TODAY (),
+                    'Date'[is_business_day] = TRUE ()
+                ),
+                0
+            )
+    MEASURE '_Measures'[Last Pipeline Run] = MAX ( 'Pipeline Status'[last_run_finished_wat] )
+    MEASURE '_Measures'[Last Run Status] = SELECTEDVALUE ( 'Pipeline Status'[last_run_status] )
+    MEASURE '_Measures'[Parallel Last Run] = MAX ( 'Pipeline Status'[parallel_finished_wat] )
+    MEASURE '_Measures'[Parallel Run Status] = COALESCE ( SELECTEDVALUE ( 'Pipeline Status'[parallel_status] ), "not run yet" )
+    MEASURE '_Measures'[Data Status] =
+        "CBN rate as at " & FORMAT ( [Latest CBN Rate Date], "ddd d mmm yyyy" )
+            & "   |   Pipeline last ran " & FORMAT ( [Last Pipeline Run], "d mmm yyyy h:mm AM/PM" )
+            & " (" & [Last Run Status] & ")"
+    MEASURE '_Measures'[Data Status Colour] = IF ( [Business Days Behind] >= 1 || [Last Run Status] = "failed", "#dc3c3d", "#0aac23" )
+    MEASURE '_Measures'[DQ Issues (30 Days)] = COALESCE ( COUNTROWS ( 'DQ Issues' ), 0 )
+
+EVALUATE
+    ROW (
+        "NFEM rate", [NFEM Rate],
+        "As at", [NFEM Rate Date],
+        "Naira change %", [Naira Change %],
+        "Naira YTD %", [Naira YTD %],
+        "Volatility 30D", [Volatility 30D Annualised],
+        "Status", [Data Status]
+    )

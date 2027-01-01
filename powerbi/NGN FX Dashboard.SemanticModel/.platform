@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NGN FX Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a3dd1ca6-a2d6-4319-90d4-6198688cf7af"
+  }
+}

@@ -1,0 +1,111 @@
+table Outlook
+	lineageTag: 69c23f5e-a0ad-5a45-bbd9-2e4af4ac587f
+
+	column iso_code
+		lineageTag: ab87ec45-8b17-59c8-839d-8c257097e1d1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [iso_code]
+
+		annotation SummarizationSetBy = User
+
+	column chart_date
+		formatString: d mmm yyyy
+		lineageTag: 6b469242-d9d6-5ab2-945b-f75970f403c8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [chart_date]
+
+		annotation SummarizationSetBy = User
+
+	column official
+		formatString: #,##0.00
+		lineageTag: 7fbfae09-c398-53eb-88ec-9305278059cd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [official]
+
+		annotation SummarizationSetBy = User
+
+	column street
+		formatString: #,##0.00
+		lineageTag: cf7ef4d0-c849-51b5-890d-d0f88d32e06e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [street]
+
+		annotation SummarizationSetBy = User
+
+	column range_low
+		formatString: #,##0.00
+		lineageTag: 8b11bc3b-2cb0-5442-bc2d-73f7a885e7a1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [range_low]
+
+		annotation SummarizationSetBy = User
+
+	column range_high
+		formatString: #,##0.00
+		lineageTag: 9932df00-bc90-58e3-916a-5d896786d2ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [range_high]
+
+		annotation SummarizationSetBy = User
+
+	column bid_rate
+		formatString: #,##0.00
+		lineageTag: 822cdb69-24f9-5d3d-9d97-6b5f16e58778
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [bid_rate]
+
+		annotation SummarizationSetBy = User
+
+	column due_amount
+		formatString: #,##0.00
+		lineageTag: bfd65abb-f2e6-5d4e-bbfc-54748fa9c1eb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [due_amount]
+
+		annotation SummarizationSetBy = User
+
+	partition Outlook = calculated
+		mode: import
+		source =
+				VAR _last = MAX ( 'CCY Daily'[rate_date] )
+				VAR _hist =
+				    SELECTCOLUMNS (
+				        FILTER ( 'CCY Daily', 'CCY Daily'[rate_date] >= _last - 120 ),
+				        "iso_code", 'CCY Daily'[iso_code],
+				        "chart_date", 'CCY Daily'[rate_date],
+				        "official", IF ( 'CCY Daily'[cbn_rate_date] = 'CCY Daily'[rate_date], 'CCY Daily'[cbn_selling] ),
+				        "street", 'CCY Daily'[par_sell_min],
+				        "range_low", BLANK (), "range_high", BLANK (), "bid_rate", BLANK (), "due_amount", BLANK () )
+				VAR _ahead =
+				    SELECTCOLUMNS (
+				        FILTER ( 'FX Range', 'FX Range'[horizon_days] <= 20 ),
+				        "iso_code", 'FX Range'[iso_code],
+				        "chart_date", 'FX Range'[rate_date] + 'FX Range'[horizon_days]
+				            + 2 * INT ( ( WEEKDAY ( 'FX Range'[rate_date], 2 ) + 'FX Range'[horizon_days] - 1 ) / 5 ),
+				        "official", BLANK (), "street", BLANK (),
+				        "range_low", 'FX Range'[range_low], "range_high", 'FX Range'[range_high], "bid_rate", BLANK (), "due_amount", BLANK () )
+				VAR _today =
+				    SELECTCOLUMNS (
+				        FILTER ( 'FX Range', 'FX Range'[horizon_days] = 1 ),
+				        "iso_code", 'FX Range'[iso_code], "chart_date", 'FX Range'[rate_date], "official", BLANK (), "street", BLANK (),
+				        "range_low", 'FX Range'[rate_now], "range_high", 'FX Range'[rate_now], "bid_rate", BLANK (), "due_amount", BLANK () )
+				VAR _bids =
+				    SELECTCOLUMNS (
+				        FILTER ( Bids, Bids[bid_date] >= _last - 120 && NOT ISBLANK ( Bids[executed_rate] ) ),
+				        "iso_code", Bids[currency], "chart_date", Bids[bid_date], "official", BLANK (), "street", BLANK (),
+				        "range_low", BLANK (), "range_high", BLANK (), "bid_rate", Bids[executed_rate], "due_amount", BLANK () )
+				VAR _due =
+				    SELECTCOLUMNS (
+				        FILTER ( 'FX Payables', 'FX Payables'[amount_open] > 0 && 'FX Payables'[due_date] >= _last && 'FX Payables'[due_date] <= _last + 28 ),
+				        "iso_code", 'FX Payables'[currency], "chart_date", 'FX Payables'[due_date], "official", BLANK (), "street", BLANK (),
+				        "range_low", BLANK (), "range_high", BLANK (), "bid_rate", BLANK (), "due_amount", 'FX Payables'[amount_open] )
+				RETURN UNION ( _hist, _ahead, _today, _bids, _due )
+

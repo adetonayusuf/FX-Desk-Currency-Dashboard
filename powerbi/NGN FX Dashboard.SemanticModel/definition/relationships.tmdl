@@ -1,0 +1,40 @@
+relationship rel_nfem_date
+	fromColumn: NFEM.rate_date
+	toColumn: Date.date_key
+
+relationship rel_fxdaily_date
+	fromColumn: 'FX Daily'.rate_date
+	toColumn: Date.date_key
+
+relationship rel_cbnrates_date
+	fromColumn: 'CBN Rates'.rate_date
+	toColumn: Date.date_key
+
+relationship rel_bids_date
+	fromColumn: Bids.bid_date
+	toColumn: Date.date_key
+
+relationship rel_sourcequotes_date
+	fromColumn: 'Source Quotes'.rate_date
+	toColumn: Date.date_key
+
+relationship rel_ccydaily_date
+	fromColumn: 'CCY Daily'.rate_date
+	toColumn: Date.date_key
+
+relationship rel_nfemweekly_date
+	fromColumn: 'NFEM Weekly'.week_start
+	toColumn: Date.date_key
+
+relationship rel_ccyweekly_date
+	fromColumn: 'CCY Weekly'.week_start
+	toColumn: Date.date_key
+
+relationship rel_ccydaily_currency
+	fromColumn: 'CCY Daily'.iso_code
+	toColumn: Currency.iso_code
+
+relationship rel_outlook_currency
+	fromColumn: Outlook.iso_code
+	toColumn: Currency.iso_code
+

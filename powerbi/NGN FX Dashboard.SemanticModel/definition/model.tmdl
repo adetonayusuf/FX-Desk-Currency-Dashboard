@@ -1,0 +1,36 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-NG
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Source Quotes","Pipeline Status","NFEM","FX Daily","DQ Issues","Bids","CBN Rates","CCY Daily","NFEM Weekly","CCY Weekly","FX Payables","FX Range","Alerts","NFEM Monthly","Date"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+ref table 'Source Quotes'
+ref table 'Pipeline Status'
+ref table NFEM
+ref table 'FX Daily'
+ref table 'DQ Issues'
+ref table Bids
+ref table 'CBN Rates'
+ref table Date
+ref table _Measures
+ref table 'CCY Daily'
+ref table 'NFEM Weekly'
+ref table 'CCY Weekly'
+ref table 'FX Payables'
+ref table 'FX Range'
+ref table Alerts
+ref table 'NFEM Monthly'
+ref table Currency
+ref table Outlook
+
+ref cultureInfo en-US
+

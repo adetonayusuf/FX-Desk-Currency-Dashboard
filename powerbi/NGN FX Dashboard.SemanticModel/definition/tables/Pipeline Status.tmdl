@@ -1,0 +1,200 @@
+table 'Pipeline Status'
+	lineageTag: f04ff583-196f-4e08-81da-d33eff8d6030
+
+	column latest_nfem_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 94a79c0b-b450-41df-bfee-2be906bae82d
+		summarizeBy: none
+		sourceColumn: latest_nfem_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column latest_cbn_xr_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e014fcf6-4fe4-4c23-9745-1ceb545598fe
+		summarizeBy: none
+		sourceColumn: latest_cbn_xr_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column latest_parallel_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 21fa4c7c-0408-4539-ad70-3bc80ce1db79
+		summarizeBy: none
+		sourceColumn: latest_parallel_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column latest_verto_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5e21fbc3-b66a-4048-89a5-fcc925c92a56
+		summarizeBy: none
+		sourceColumn: latest_verto_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_run_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e909c3a-782f-4d7e-9f8a-8e1d86613d0d
+		summarizeBy: sum
+		sourceColumn: last_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_started_wat
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 29753c04-a106-433a-a28e-34d65e94c193
+		summarizeBy: none
+		sourceColumn: last_run_started_wat
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_finished_wat
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0cb635e6-1d55-47f9-b8fe-3f1fda8f4e8c
+		summarizeBy: none
+		sourceColumn: last_run_finished_wat
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_status
+		dataType: string
+		lineageTag: 5508d95a-af12-4b73-abe2-8ab90096a7d1
+		summarizeBy: none
+		sourceColumn: last_run_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_message
+		dataType: string
+		lineageTag: ee1f675c-b885-464f-89f8-dfd66bacc0a3
+		summarizeBy: none
+		sourceColumn: last_run_message
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_warnings
+		dataType: int64
+		formatString: 0
+		lineageTag: 494d9986-3a75-4a7b-a520-613a031177b9
+		summarizeBy: sum
+		sourceColumn: last_run_warnings
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_errors
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ef78c5e-0045-467a-ba58-355221d612fd
+		summarizeBy: sum
+		sourceColumn: last_run_errors
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_good_run_wat
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f1ad2ca5-504c-42f3-9e29-e81172633777
+		summarizeBy: none
+		sourceColumn: last_good_run_wat
+
+		annotation SummarizationSetBy = Automatic
+
+	column latest_cross_rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 81f965c4-ab03-44b9-8a72-69d0cb9c1444
+		summarizeBy: none
+		sourceColumn: latest_cross_rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cross_rates_status
+		dataType: string
+		lineageTag: af7314ca-30f2-48ac-b932-0e859e2c1d4f
+		summarizeBy: none
+		sourceColumn: cross_rates_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column cross_rates_finished_wat
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8a9e655c-de5b-43da-952b-d509643fef3d
+		summarizeBy: none
+		sourceColumn: cross_rates_finished_wat
+
+		annotation SummarizationSetBy = Automatic
+
+	column quotes_status
+		dataType: string
+		lineageTag: e5f13068-7400-4a75-92b9-38b393069b19
+		summarizeBy: none
+		sourceColumn: quotes_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column quotes_finished_wat
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9472663f-2bbd-448d-9e6b-019b01b945fe
+		summarizeBy: none
+		sourceColumn: quotes_finished_wat
+
+		annotation SummarizationSetBy = Automatic
+
+	column parallel_status
+		dataType: string
+		lineageTag: 20692e4f-4dbc-4dfa-aa8c-bc557b8545e3
+		summarizeBy: none
+		sourceColumn: parallel_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column parallel_finished_wat
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4ff481da-104a-493e-ad9e-4e2f632c4615
+		summarizeBy: none
+		sourceColumn: parallel_finished_wat
+
+		annotation SummarizationSetBy = Automatic
+
+	column parallel_message
+		dataType: string
+		lineageTag: e26f95c4-e824-4893-b9f2-c1147a511caf
+		summarizeBy: none
+		sourceColumn: parallel_message
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Pipeline Status' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    gold_v_pipeline_status = Source{[Schema="gold",Item="v_pipeline_status"]}[Data]
+				in
+				    gold_v_pipeline_status
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

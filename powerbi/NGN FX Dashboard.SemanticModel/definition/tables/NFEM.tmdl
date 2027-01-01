@@ -1,0 +1,240 @@
+table NFEM
+	lineageTag: 77c55842-a7b5-46d1-8264-56f1384a1d5b
+
+	column rate_date
+		dataType: dateTime
+		formatString: ddd d mmm yyyy
+		lineageTag: aaf075be-f39f-44cb-b263-c1770231d011
+		summarizeBy: none
+		sourceColumn: rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nfem_rate
+		dataType: double
+		lineageTag: 7959538e-6d00-4d7c-a8a4-acac2a64b5f6
+		summarizeBy: sum
+		sourceColumn: nfem_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column closing_rate
+		dataType: double
+		lineageTag: 557a8b25-0018-47b9-a157-cfa13eb5c247
+		summarizeBy: sum
+		sourceColumn: closing_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column highest_rate
+		dataType: double
+		lineageTag: 1a2a09d5-a762-44d8-afcc-c03e7c1f8dab
+		summarizeBy: sum
+		sourceColumn: highest_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lowest_rate
+		dataType: double
+		lineageTag: 2cdb1895-9bb4-4d58-a76e-441d492d426e
+		summarizeBy: sum
+		sourceColumn: lowest_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column simple_avg_rate
+		dataType: double
+		lineageTag: fa0b54f5-79d3-4e7a-b450-ee3427c9b328
+		summarizeBy: sum
+		sourceColumn: simple_avg_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column intraday_range_ngn
+		dataType: double
+		lineageTag: 728652f6-4441-4d2c-95c5-5d4bada1d224
+		summarizeBy: sum
+		sourceColumn: intraday_range_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nfem_total_turnover_usd
+		dataType: double
+		lineageTag: b5514fbb-aeec-4763-b63a-49e930b9beee
+		summarizeBy: sum
+		sourceColumn: nfem_total_turnover_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column interbank_turnover_usd
+		dataType: double
+		lineageTag: 10ac8229-8475-470b-ae90-807db406cc08
+		summarizeBy: sum
+		sourceColumn: interbank_turnover_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column no_of_deals
+		dataType: int64
+		formatString: 0
+		lineageTag: 145690ff-5e6d-467c-b5b7-cac33358e2de
+		summarizeBy: sum
+		sourceColumn: no_of_deals
+
+		annotation SummarizationSetBy = Automatic
+
+	column no_of_deals_interbank
+		dataType: int64
+		formatString: 0
+		lineageTag: 702b6366-845f-46c6-9001-0544205062cd
+		summarizeBy: sum
+		sourceColumn: no_of_deals_interbank
+
+		annotation SummarizationSetBy = Automatic
+
+	column prev_rate_date
+		dataType: dateTime
+		formatString: ddd d mmm yyyy
+		lineageTag: 33d3f627-2989-4989-9d84-44f365e257b3
+		summarizeBy: none
+		sourceColumn: prev_rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column prev_rate
+		dataType: double
+		lineageTag: 26ebcb8a-eef1-42bd-80c4-3f02f06d3f3f
+		summarizeBy: sum
+		sourceColumn: prev_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dod_change_ngn
+		dataType: double
+		lineageTag: 9b8cb720-6886-4312-a5bb-4b5e0010d755
+		summarizeBy: sum
+		sourceColumn: dod_change_ngn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dod_change_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: fe75c643-2e1e-4720-bb9f-bd98396a26b6
+		summarizeBy: sum
+		sourceColumn: dod_change_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column log_return
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 20713e14-2f52-447e-843e-1256a09678b5
+		summarizeBy: sum
+		sourceColumn: log_return
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ma_7td
+		dataType: double
+		lineageTag: d7c654de-21c9-47af-8c38-fce53cdd3cb2
+		summarizeBy: sum
+		sourceColumn: ma_7td
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ma_30td
+		dataType: double
+		lineageTag: b886f1f2-db1a-4399-9fdc-bc62640539aa
+		summarizeBy: sum
+		sourceColumn: ma_30td
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ma_90td
+		dataType: double
+		lineageTag: 75ad8d9f-8b8c-419f-a58c-29f5b5a3a6ac
+		summarizeBy: sum
+		sourceColumn: ma_90td
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vol_30td_daily
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b235c98a-7562-4a26-a498-ae0db16d1988
+		summarizeBy: sum
+		sourceColumn: vol_30td_daily
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vol_30td_annualised
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 4d89997e-562b-46c5-9cd7-954b1f78ab9b
+		summarizeBy: sum
+		sourceColumn: vol_30td_annualised
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_turnover_30td_usd
+		dataType: double
+		lineageTag: 3314b0d4-8079-49a3-bb22-8089b4ee538e
+		summarizeBy: sum
+		sourceColumn: avg_turnover_30td_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition NFEM = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    gold_v_nfem_daily = Source{[Schema="gold",Item="v_nfem_daily"]}[Data]
+				in
+				    gold_v_nfem_daily
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

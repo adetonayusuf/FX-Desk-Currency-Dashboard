@@ -1,0 +1,198 @@
+table 'CCY Daily'
+	lineageTag: 340edced-830e-4482-a7b2-ddea015c2696
+
+	column rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b54583bd-f24a-41b7-90ba-0f8017d6f883
+		summarizeBy: none
+		sourceColumn: rate_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column iso_code
+		dataType: string
+		lineageTag: 35cd9aa3-ef03-4807-9081-e6c0d0a37bdd
+		summarizeBy: none
+		sourceColumn: iso_code
+
+		annotation SummarizationSetBy = User
+
+	column display_name
+		dataType: string
+		lineageTag: bc7b5016-73c6-4cb4-866e-580430d8735e
+		summarizeBy: none
+		sourceColumn: display_name
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 073b5bcc-e810-442f-bc55-2ac637a1af4d
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column is_derived
+		dataType: boolean
+		lineageTag: 532ffff3-4347-4f79-a656-b2fbde97fb0f
+		summarizeBy: none
+		sourceColumn: is_derived
+
+		annotation SummarizationSetBy = User
+
+	column cbn_rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4cb1208b-92aa-46ff-8e33-862a8455a1d5
+		summarizeBy: none
+		sourceColumn: cbn_rate_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cross_rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: abf9d707-999e-4d95-985e-77011ccacada
+		summarizeBy: none
+		sourceColumn: cross_rate_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cross_rate
+		dataType: double
+		formatString: #,##0.0000
+		lineageTag: 4894011d-c624-4045-980f-9c356fac46bd
+		summarizeBy: none
+		sourceColumn: cross_rate
+
+		annotation SummarizationSetBy = User
+
+	column cbn_buying
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 02a6b67a-4919-4a15-8298-1b5c2e2c28f7
+		summarizeBy: none
+		sourceColumn: cbn_buying
+
+		annotation SummarizationSetBy = User
+
+	column cbn_central
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 833b6c3a-427b-4996-a338-9b3d23ddbaaa
+		summarizeBy: none
+		sourceColumn: cbn_central
+
+		annotation SummarizationSetBy = User
+
+	column cbn_selling
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: e07034f6-57ce-4245-a398-5dede5169bb6
+		summarizeBy: none
+		sourceColumn: cbn_selling
+
+		annotation SummarizationSetBy = User
+
+	column par_sell_min
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: fb3d03af-81d7-4adb-8c3f-26cbe22693b6
+		summarizeBy: none
+		sourceColumn: par_sell_min
+
+		annotation SummarizationSetBy = User
+
+	column par_sell_min_source
+		dataType: string
+		lineageTag: 4b9e8f10-1092-4875-bd69-21c5d4291a90
+		summarizeBy: none
+		sourceColumn: par_sell_min_source
+
+		annotation SummarizationSetBy = User
+
+	column par_buy_max
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 50740f30-eb51-4a3d-9076-b862ffb0bc8a
+		summarizeBy: none
+		sourceColumn: par_buy_max
+
+		annotation SummarizationSetBy = User
+
+	column par_buy_max_source
+		dataType: string
+		lineageTag: 9a85ba99-e513-47bb-b450-29f834e20bd8
+		summarizeBy: none
+		sourceColumn: par_buy_max_source
+
+		annotation SummarizationSetBy = User
+
+	column par_sources
+		dataType: int64
+		formatString: 0
+		lineageTag: e0070836-1c24-44a2-8b2e-8bcb936f23a0
+		summarizeBy: none
+		sourceColumn: par_sources
+
+		annotation SummarizationSetBy = User
+
+	column par_premium_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 84a5b6b1-7edc-4e19-beda-6c4c483862a6
+		summarizeBy: none
+		sourceColumn: par_premium_pct
+
+		annotation SummarizationSetBy = User
+
+	column verto_buy
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: 86296431-d1ce-4a5a-b452-2a93d775be49
+		summarizeBy: none
+		sourceColumn: verto_buy
+
+		annotation SummarizationSetBy = User
+
+	column verto_sell
+		dataType: double
+		formatString: #,##0.00##
+		lineageTag: d8a0f048-0340-4c0d-80ab-9bcbbe03f8d2
+		summarizeBy: none
+		sourceColumn: verto_sell
+
+		annotation SummarizationSetBy = User
+
+	column verto_premium_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 89efddbb-c95e-4c75-976a-85c9fff3c54c
+		summarizeBy: none
+		sourceColumn: verto_premium_pct
+
+		annotation SummarizationSetBy = User
+
+	partition 'CCY Daily' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    gold_v_ccy_daily = Source{[Schema="gold",Item="v_ccy_daily"]}[Data]
+				in
+				    gold_v_ccy_daily
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

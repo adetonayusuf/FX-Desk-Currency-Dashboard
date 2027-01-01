@@ -1,0 +1,253 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 568,
+            "y": 37.5
+          },
+          "nodeIndex": "Bids",
+          "nodeLineageTag": "5ea1ea80-3046-443b-906b-c3236b1edaca",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 39.5
+          },
+          "nodeIndex": "CBN Rates",
+          "nodeLineageTag": "3a3c39bc-991a-48bb-add4-e9c77eac705b",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 37.5
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "0f0cdd07-1172-462f-90c7-33aae6ab14c8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 39.5
+          },
+          "nodeIndex": "DQ Issues",
+          "nodeLineageTag": "8be15661-dfb7-4fb4-b13d-e56d6de1aeaa",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334,
+            "y": -12.5
+          },
+          "nodeIndex": "FX Daily",
+          "nodeLineageTag": "bacbf98d-4c40-4a18-b46c-58b78c09482e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -12.5
+          },
+          "nodeIndex": "NFEM",
+          "nodeLineageTag": "77c55842-a7b5-46d1-8264-56f1384a1d5b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704,
+            "y": 37.5
+          },
+          "nodeIndex": "Pipeline Status",
+          "nodeLineageTag": "f04ff583-196f-4e08-81da-d33eff8d6030",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988,
+            "y": 39.5
+          },
+          "nodeIndex": "Source Quotes",
+          "nodeLineageTag": "0db657e6-4bff-418d-8196-d9e723c7aa85",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2222,
+            "y": 37.5
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "1603d38c-c390-4b15-8a07-9ae832fa62b1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2456,
+            "y": 37.5
+          },
+          "nodeIndex": "CCY Daily",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2740,
+            "y": 37.5
+          },
+          "nodeIndex": "CCY Weekly",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3024,
+            "y": 37.5
+          },
+          "nodeIndex": "NFEM Weekly",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3258,
+            "y": 75.5
+          },
+          "nodeIndex": "Alerts",
+          "nodeLineageTag": "11768262-967c-577a-bea9-bb9aed596fd6",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3542,
+            "y": 37.5
+          },
+          "nodeIndex": "FX Payables",
+          "nodeLineageTag": "98a6d633-07df-5195-9822-371d50933737",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3826,
+            "y": 37.5
+          },
+          "nodeIndex": "FX Range",
+          "nodeLineageTag": "ee4a7f9b-fe46-5a57-8c90-b5e0dd4d21c1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4110,
+            "y": 37.5
+          },
+          "nodeIndex": "NFEM Monthly",
+          "nodeLineageTag": "61b9017a-0a01-5f71-9f5f-a9e4697c8668",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4678,
+            "y": 61.5
+          },
+          "nodeIndex": "Currency",
+          "nodeLineageTag": "2cfcc34f-8fba-56e5-8251-1ba8a072001b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4394,
+            "y": 1.5
+          },
+          "nodeIndex": "Outlook",
+          "nodeLineageTag": "69c23f5e-a0ad-5a45-bbd9-2e4af4ac587f",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

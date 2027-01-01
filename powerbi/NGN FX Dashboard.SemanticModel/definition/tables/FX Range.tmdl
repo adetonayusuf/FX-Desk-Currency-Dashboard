@@ -1,0 +1,107 @@
+table 'FX Range'
+	lineageTag: ee4a7f9b-fe46-5a57-8c90-b5e0dd4d21c1
+
+	column iso_code
+		dataType: string
+		lineageTag: ce2a4aa6-1146-5fe1-9f4d-a989b6ff8107
+		summarizeBy: none
+		sourceColumn: iso_code
+
+		annotation SummarizationSetBy = User
+
+	column horizon_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 8da70c53-cc00-5291-8dea-f86f1e00c77b
+		summarizeBy: none
+		sourceColumn: horizon_days
+
+		annotation SummarizationSetBy = User
+
+	column n_moves
+		dataType: int64
+		formatString: 0
+		lineageTag: 33a538d0-8e64-5c87-831b-14f42a21619a
+		summarizeBy: none
+		sourceColumn: n_moves
+
+		annotation SummarizationSetBy = User
+
+	column rate_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 07a54821-3fd6-5887-a137-87f04f751ac4
+		summarizeBy: none
+		sourceColumn: rate_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rate_now
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 39aeafe6-5cd7-5ce8-9f58-6dc9e32d5ac0
+		summarizeBy: none
+		sourceColumn: rate_now
+
+		annotation SummarizationSetBy = User
+
+	column move_p05
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 4c17bac8-9482-5dd3-9af4-b17042ac80de
+		summarizeBy: none
+		sourceColumn: move_p05
+
+		annotation SummarizationSetBy = User
+
+	column move_p95
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 9da95ed3-eacf-5ec0-b76b-e5e88cbc33ab
+		summarizeBy: none
+		sourceColumn: move_p95
+
+		annotation SummarizationSetBy = User
+
+	column range_low
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7b53ea99-abcf-569e-b37c-22ba703ccee0
+		summarizeBy: none
+		sourceColumn: range_low
+
+		annotation SummarizationSetBy = User
+
+	column range_high
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 0185a663-e5b8-51e8-a312-fbeeea144918
+		summarizeBy: none
+		sourceColumn: range_high
+
+		annotation SummarizationSetBy = User
+
+	column is_backtested
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 91710462-c726-5118-973f-9e9a5fbe5fba
+		summarizeBy: none
+		sourceColumn: is_backtested
+
+		annotation SummarizationSetBy = User
+
+	partition 'FX Range' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "ngn_fx"),
+				    Nav = Source{[Schema="gold",Item="v_fx_range"]}[Data]
+				in
+				    Nav
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
